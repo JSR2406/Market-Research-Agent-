@@ -1,0 +1,20 @@
+name: Kaggle expanded NLI benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Submit synthetic benchmark
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m pip install kaggle
+          mkdir -p /tmp/nli
+          curl --fail --silent --show-error https://raw.githubusercontent.com/JSR2406/Market-Research-Agent-/0d867db488962f21c707be618e14ea9e69a56ea7/evaluation/kaggle_nli_benchmark.py -o /tmp/nli/evaluate.py
+          python -m py_compile /tmp/nli/evaluate.py
+          echo '{"id":"janmejaysinghrathore/saarthi-nli-expanded","title":"Saarthi NLI expanded","code_file":"evaluate.py","language":"python","kernel_type":"script","is_private":true,"enable_gpu":true,"enable_internet":true,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}' > /tmp/nli/kernel-metadata.json
+          kaggle kernels push -p /tmp/nli

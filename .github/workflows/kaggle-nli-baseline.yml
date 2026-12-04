@@ -1,0 +1,44 @@
+name: Kaggle NLI baseline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Submit private GPU evaluation
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+        run: |
+          python -m pip install kaggle
+          mkdir -p /tmp/nli
+          python - <<'PY'
+          import os,json,re
+          from pathlib import Path
+          user=os.environ["KAGGLE_USERNAME"]
+          assert re.fullmatch(r"[a-zA-Z0-9_-]+",user), "Invalid Kaggle username"
+          p=Path("/tmp/nli")
+          (p/"kernel-metadata.json").write_text(json.dumps({"id":user+"/saarthi-nli-baseline","title":"Saarthi NLI baseline","code_file":"evaluate.py","language":"python","kernel_type":"script","is_private":True,"enable_gpu":True,"enable_internet":True,"dataset_sources":[],"competition_sources":[],"kernel_sources":[]}))
+          PY
+          cat > /tmp/nli/evaluate.py <<'PY'
+          import json, torch
+          from transformers import AutoTokenizer, AutoModelForSequenceClassification
+          assert torch.cuda.is_available(), "GPU unavailable"
+          name="cross-encoder/nli-deberta-v3-small"
+          tok=AutoTokenizer.from_pretrained(name,trust_remote_code=False)
+          model=AutoModelForSequenceClassification.from_pretrained(name,trust_remote_code=False).cuda().eval()
+          cases=[("The loan amount is 25000 rupees.","The loan amount is 25000 rupees.","entailment"),("Approval is not guaranteed.","Approval is guaranteed.","contradiction"),("The loan amount is 25000 rupees.","The interest rate is 5 percent.","neutral"),("Repayment takes 12 months.","Repayment takes 24 months.","contradiction"),("Funding requires eligibility verification.","Funding requires eligibility verification.","entailment")]
+          rows=[]
+          for evidence,claim,expected in cases:
+              inputs=tok(evidence,claim,return_tensors="pt").to("cuda")
+              with torch.inference_mode(): scores=model(**inputs).logits.softmax(-1)[0].tolist()
+              labels={str(model.config.id2label[i]).lower():s for i,s in enumerate(scores)}
+              assert set(labels)=={"entailment","neutral","contradiction"}, "Unexpected label mapping"
+              prediction=max(labels,key=labels.get)
+              rows.append(dict(expected=expected,prediction=prediction,scores=labels,passed=prediction==expected))
+          with open("/kaggle/working/nli-results.json","w") as f: json.dump(dict(model=name,passed=sum(r["passed"] for r in rows),total=len(rows),results=rows),f,indent=2)
+          PY
+          kaggle kernels push -p /tmp/nli

@@ -32,3 +32,8 @@ backend/data/source_health.json
 .idea/
 
 .vercel
+
+/data/private_evidence.sqlite3*
+/.venv-crew/
+
+/.venv-browser/

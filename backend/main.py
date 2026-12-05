@@ -174,3 +174,6 @@ async def health():
         "status": "ok",
         "model": config.MODEL,
     }
+
+from backend.api.evidence import router as evidence_router
+app.include_router(evidence_router)

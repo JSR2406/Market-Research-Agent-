@@ -654,11 +654,11 @@ def live_context(topic: str, intake: Optional[Dict[str, str]] = None) -> str:
         where = " / ".join(p for p in (row.get("market"), row.get("district"), row.get("state")) if p)
         lines.append(
             f"- {row.get('commodity', query['commodity']).title()}"
-            f"{f' ({row['variety']})' if row.get('variety') else ''}"
-            f" modal Rs {row['modal_price']}"
+            + (" (" + str(row["variety"]) + ")" if row.get("variety") else "")
+            + f" modal Rs {row['modal_price']}"
             f" (min {row.get('min_price')}, max {row.get('max_price')})"
             f"{f' at {where}' if where else ''}"
-            f"{f' on {row.get('date')}' if row.get('date') else ''}"
+            + (" on " + str(row["date"]) if row.get("date") else "")
         )
     if len(lines) <= 2:
         return ""

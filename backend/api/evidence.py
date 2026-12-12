@@ -150,3 +150,22 @@ def grounded(req: Question, tenant: str = Depends(owner)):
     retrieved = ask(req, tenant)
     result = grounded_answer(req.question, retrieved['evidence'])
     return {**result, 'review_required': True}
+
+class BedrockQuestion(Question):
+    allow_provider_processing: bool = False
+
+@router.post('/bedrock/select')
+def bedrock_select(req: BedrockQuestion, tenant: str = Depends(owner)):
+    """Explicit consent for provider processing of retrieved workspace excerpts."""
+    if not req.allow_provider_processing:
+        raise HTTPException(403,'Explicit provider processing consent required')
+    if os.getenv('SAARTHI_ENABLE_BEDROCK_SELECTION')!='1':
+        raise HTTPException(503,'Bedrock selection not enabled')
+    from backend.core.bedrock_grounded import select_evidence
+    retrieved=ask(req,tenant)
+    rows=retrieved['evidence'][:20]
+    known={str(i):row for i,row in enumerate(rows)}
+    result=select_evidence(req.question,[{'id':i,'summary':row['excerpt']} for i,row in known.items()])
+    ids=result['evidence_ids']
+    if any(i not in known for i in ids):raise HTTPException(503,'Invalid provider selection')
+    return {'mode':result['mode'],'evidence':[known[i] for i in ids],'human_approval_required':True,'status':retrieved['status']}

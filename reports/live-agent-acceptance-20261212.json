@@ -1,0 +1,11 @@
+{
+  "state": "healthy",
+  "port": 8000,
+  "scope": "Synthetic private document, actual HTTP MCP and A2A, deterministic Bedrock fallback; no AWS call",
+  "upload": true,
+  "retrieval": true,
+  "delegation": true,
+  "consent_gate": true,
+  "bedrock_fallback": true,
+  "production_approved": false
+}

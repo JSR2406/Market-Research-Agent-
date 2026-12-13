@@ -38,6 +38,8 @@ from typing import Optional
 
 import httpx
 
+from backend.core import sarvam_voice
+
 from backend.core.config import (
     HF_TTS_MODEL,
     HF_TTS_FALLBACK_MODELS,
@@ -161,6 +163,12 @@ async def speech_to_text(audio_bytes: bytes) -> str:
     Transcribe audio bytes to text.
     Returns "" on total failure (never raises).
     """
+    sarvam_key = sarvam_voice.get_key()
+    if sarvam_key:
+        result = await sarvam_voice.transcribe(audio_bytes, sarvam_key)
+        if result:
+            logger.info("[Voice/STT] Sarvam engine used.")
+            return result
     key = _get_elevenlabs_key()
     if key:
         result = await _stt_elevenlabs(audio_bytes, key)
@@ -343,6 +351,12 @@ async def text_to_speech(text: str) -> bytes:
     if not text.strip():
         return b""
 
+    sarvam_key = sarvam_voice.get_key()
+    if sarvam_key:
+        result = await sarvam_voice.synthesize(text, sarvam_key)
+        if result:
+            logger.info("[Voice/TTS] Sarvam engine used.")
+            return result
     key = _get_elevenlabs_key()
     if key:
         result = await _tts_elevenlabs(text, key)
@@ -519,21 +533,24 @@ def voice_status() -> dict:
     so this endpoint is always fast and never triggers model downloads.
     """
     has_key = bool(_get_elevenlabs_key())
+    has_sarvam = bool(sarvam_voice.get_key())
 
     stt_map = {
+        "sarvam": has_sarvam,
         "elevenlabs": has_key,
         "faster_whisper": _importable("faster_whisper"),
         "speech_recognition": _importable("speech_recognition"),
     }
     tts_map = {
+        "sarvam": has_sarvam,
         "elevenlabs": has_key,
         "piper": _importable("piper"),
         "huggingface": True,  # httpx + public HF Inference API — no key, always eligible
         "pyttsx3": _importable("pyttsx3"),
     }
 
-    stt_order = ["elevenlabs", "faster_whisper", "speech_recognition"]
-    tts_order = ["elevenlabs", "piper", "huggingface", "pyttsx3"]
+    stt_order = ["sarvam", "elevenlabs", "faster_whisper", "speech_recognition"]
+    tts_order = ["sarvam", "elevenlabs", "piper", "huggingface", "pyttsx3"]
 
     return {
         "whisper_model": WHISPER_MODEL_SIZE,
@@ -542,5 +559,5 @@ def voice_status() -> dict:
         "stt_default": next((k for k in stt_order if stt_map[k]), "none"),
         "tts_default": next((k for k in tts_order if tts_map[k]), "none"),
         "piper_voices": {"en": PIPER_VOICE_EN, "hi": PIPER_VOICE_HI},
-        "private_by_default": not has_key,  # no key → every engine is local/free
+        "private_by_default": not (has_key or has_sarvam),  # provider keys enable cloud speech
     }

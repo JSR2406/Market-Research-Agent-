@@ -44,7 +44,7 @@ def _as_chat_messages(chat_ctx: agents_llm.ChatContext) -> list[dict[str, str]]:
         content = getattr(item, "content", "")
         if isinstance(content, list):  # content blocks (text/image parts)
             content = " ".join(
-                getattr(part, "text", "") or "" for part in content
+                part if isinstance(part, str) else getattr(part, "text", "") or "" for part in content
             ).strip()
         if role not in ("system", "user", "assistant"):
             role = "user"

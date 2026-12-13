@@ -1,5 +1,5 @@
 """
-stt.py — open-source streaming STT for the LiveKit voice worker.
+stt.py — open-source utterance-based STT for the LiveKit voice worker.
 
 Wraps the project's local faster-whisper model (no API key, handles Hindi)
 as a LiveKit ``stt.STT`` plugin. Audio frames are buffered per utterance and
@@ -28,6 +28,8 @@ _TARGET_RATE = 16000
 def _resample_mono(frame: rtc.AudioFrame) -> np.ndarray:
     """Remix to mono float32 and resample to 16 kHz via linear interpolation."""
     data = np.frombuffer(frame.data, dtype=np.int16).astype(np.float32)
+    if not data.size:
+        return data
     channels = frame.num_channels or 1
     if channels > 1:
         data = data.reshape(-1, channels).mean(axis=1)
@@ -51,10 +53,10 @@ def _pcm_to_wav_bytes(pcm: np.ndarray) -> bytes:
 
 
 class FasterWhisperSTT(stt.STT):
-    """Buffered faster-whisper STT: transcribes on flush, emits final transcripts."""
+    """Non-streaming faster-whisper STT; LiveKit VAD segments utterances."""
 
     def __init__(self) -> None:
-        super().__init__(capabilities=stt.STTCapabilities(streaming=True, interim_results=False))
+        super().__init__(capabilities=stt.STTCapabilities(streaming=False, interim_results=False))
         self._model = None
         self._model_lock = asyncio.Lock()
 
@@ -109,59 +111,9 @@ class FasterWhisperSTT(stt.STT):
         language: str | None = None,
         conn_options=None,
     ) -> stt.SpeechEvent:
-        pcm = np.frombuffer(buffer.data, dtype=np.int16).astype(np.float32)
+        pcm = _resample_mono(rtc.combine_audio_frames(buffer) if isinstance(buffer, list) else buffer)
         text = await self._transcribe_pcm(pcm)
         return stt.SpeechEvent(
             type=stt.SpeechEventType.FINAL_TRANSCRIPT,
             alternatives=[stt.SpeechData(language=language or "en", text=text)],
-        )
-
-    def stream(self, *, language: str | None = None, conn_options=None) -> stt.RecognizeStream:
-        return _BufferedStream(self, language=language, conn_options=conn_options)
-
-
-class _BufferedStream(stt.RecognizeStream):
-    """Accumulates frames; transcribes the utterance when the session flushes."""
-
-    def __init__(self, stt_plugin: FasterWhisperSTT, *, language: str | None, conn_options=None) -> None:
-        from livekit.agents import APIConnectOptions  # type: ignore
-
-        super().__init__(
-            stt=stt_plugin,
-            conn_options=conn_options or APIConnectOptions(),
-        )
-        self._plugin = stt_plugin
-        self._language = language or "en"
-        self._chunks: list[np.ndarray] = []
-
-    async def _run(self) -> None:
-        try:
-            async for msg in self._input_ch:
-                if isinstance(msg, self._FlushSentinel):
-                    await self._flush_utterance()
-                elif isinstance(msg, rtc.AudioFrame):
-                    self._chunks.append(_resample_mono(msg))
-        except Exception as e:
-            logger.warning(f"[Voice/STT] recognize stream ended: {e}")
-
-    async def _flush_utterance(self) -> None:
-        if not self._chunks:
-            return
-        pcm = np.concatenate(self._chunks)
-        self._chunks.clear()
-        try:
-            text = await self._plugin._transcribe_pcm(pcm)
-        except Exception as e:
-            logger.warning(f"[Voice/STT] transcription failed: {e}")
-            return
-        if not text:
-            return
-        self._event_ch.send_nowait(
-            stt.SpeechEvent(
-                type=stt.SpeechEventType.FINAL_TRANSCRIPT,
-                alternatives=[stt.SpeechData(language=self._language, text=text)],
-            )
-        )
-        self._event_ch.send_nowait(
-            stt.SpeechEvent(type=stt.SpeechEventType.END_OF_SPEECH)
         )

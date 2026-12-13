@@ -101,10 +101,10 @@ def test_piper_missing_package_never_raises(monkeypatch):
 
 def test_voice_status_is_typed_and_stable():
     status = voice_core.voice_status()
-    assert status["stt_default"] in ("elevenlabs", "faster_whisper", "speech_recognition", "none")
-    assert status["tts_default"] in ("elevenlabs", "piper", "huggingface", "pyttsx3", "none")
-    assert set(status["stt_engines"]) == {"elevenlabs", "faster_whisper", "speech_recognition"}
-    assert set(status["tts_engines"]) == {"elevenlabs", "piper", "huggingface", "pyttsx3"}
+    assert status["stt_default"] in ("sarvam", "elevenlabs", "faster_whisper", "speech_recognition", "none")
+    assert status["tts_default"] in ("sarvam", "elevenlabs", "piper", "huggingface", "pyttsx3", "none")
+    assert set(status["stt_engines"]) == {"sarvam", "elevenlabs", "faster_whisper", "speech_recognition"}
+    assert set(status["tts_engines"]) == {"sarvam", "elevenlabs", "piper", "huggingface", "pyttsx3"}
     assert isinstance(status["private_by_default"], bool)
     # Kernel engine availability is a deterministic reflection of install state.
     assert status["stt_engines"]["faster_whisper"] is True

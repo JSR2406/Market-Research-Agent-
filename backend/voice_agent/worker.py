@@ -11,7 +11,7 @@ Run:
     python -m backend.voice_agent.worker
 
 Requirements (backend/.env):
-    LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, ELEVENLABS_API_KEY
+    LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SARVAM_API_KEY (or ELEVENLABS_API_KEY)
 
 Get free LiveKit creds at https://cloud.livekit.io (or self-host lk-server).
 The browser joins the same LIVEKIT_ADVISOR_ROOM using the token minted by
@@ -63,11 +63,20 @@ async def run_voice_agent() -> None:
     import os
 
     elevenlabs_key = os.getenv("ELEVENLABS_API_KEY", "")
-    if not elevenlabs_key:
-        logger.warning(
-            "ELEVENLABS_API_KEY is not set in backend/.env — ElevenLabs TTS will "
-            "fail loudly when the agent tries to speak."
-        )
+    sarvam_key = os.getenv("SARVAM_API_KEY", "").strip()
+    if sarvam_key:
+        try:
+            from livekit.plugins import sarvam
+        except ImportError:
+            raise SystemExit("Install the Sarvam LiveKit plugin from requirements-voice.txt.")
+        voice_language = os.getenv("SARVAM_VOICE_LANGUAGE", "hi-IN")
+        stt_engine = sarvam.STT(language=voice_language, model="saaras:v3", mode="codemix")
+        tts_engine = sarvam.TTS(target_language_code=voice_language, model="bulbul:v3", speaker="shubh")
+    elif elevenlabs_key:
+        stt_engine = FasterWhisperSTT()
+        tts_engine = elevenlabs.TTS(api_key=elevenlabs_key)
+    else:
+        raise SystemExit("Configure SARVAM_API_KEY or ELEVENLABS_API_KEY for realtime voice.")
 
     agent_token = (
         api.AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET)
@@ -89,10 +98,10 @@ async def run_voice_agent() -> None:
 
     session = AgentSession(
         vad=silero.VAD.load(),
-        stt=FasterWhisperSTT(),
+        stt=stt_engine,
         llm=AdvisoryLLM(),
         # The plugin reads ELEVEN_API_KEY; our project key is ELEVENLABS_API_KEY.
-        tts=elevenlabs.TTS(api_key=elevenlabs_key or None),
+        tts=tts_engine,
     )
     agent = Agent(
         instructions=SYSTEM_PROMPT,

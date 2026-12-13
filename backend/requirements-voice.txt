@@ -8,3 +8,4 @@ livekit-api==1.2.1
 livekit-agents==1.8.3
 livekit-plugins-silero==1.8.3
 livekit-plugins-elevenlabs==1.8.3
+livekit-plugins-sarvam==1.8.3

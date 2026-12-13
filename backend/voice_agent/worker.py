@@ -64,10 +64,7 @@ async def run_voice_agent() -> None:
 
     elevenlabs_key = os.getenv("ELEVENLABS_API_KEY", "")
     if not elevenlabs_key:
-        logger.warning(
-            "ELEVENLABS_API_KEY is not set in backend/.env — ElevenLabs TTS will "
-            "fail loudly when the agent tries to speak."
-        )
+        raise SystemExit("ELEVENLABS_API_KEY is required for the realtime voice worker.")
 
     agent_token = (
         api.AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET)

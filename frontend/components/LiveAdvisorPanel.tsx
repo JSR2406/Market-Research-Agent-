@@ -80,8 +80,8 @@ export default function LiveAdvisorPanel() {
       roomRef.current = room;
 
       room
-        .on(RoomEvent.TrackSubscribed, (track) => {
-          if (track.kind === Track.Kind.Audio) attachAgentAudio(track);
+        .on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
+          if (participant.identity === "advisor-agent" && track.kind === Track.Kind.Audio) attachAgentAudio(track);
         })
         .on(RoomEvent.TrackUnsubscribed, (track) => {
           if (track.kind === Track.Kind.Audio && audioRef.current) {
@@ -93,33 +93,55 @@ export default function LiveAdvisorPanel() {
           }
         })
         .on(RoomEvent.Connected, () => {
-          setStatus("connected");
-          setMessage(
-            "Connected. Ask about loans, schemes and documents — the advisor will reply out loud."
-          );
+          setStatus("connecting");
+          setMessage(t("live.connecting"));
         });
 
       await room.connect(url, token);
+      const hasAgent = () => room.remoteParticipants.has("advisor-agent");
+      for (let i = 0; !hasAgent() && i < 40 && roomRef.current === room; i++) {
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      if (roomRef.current !== room) return;
+      if (!hasAgent()) throw new Error("Voice agent unavailable");
+      room.on(RoomEvent.ParticipantDisconnected, participant => {
+        if (participant.identity === "advisor-agent") void room.disconnect();
+      });
+      room.on(RoomEvent.Disconnected, () => {
+        if (roomRef.current !== room) return;
+        roomRef.current = null;
+        setMicOn(false);
+        setStatus("error");
+        setMessage(t("live.error"));
+      });
       await room.localParticipant.setMicrophoneEnabled(true);
+      if (roomRef.current !== room) {
+        await room.disconnect();
+        return;
+      }
+      setStatus("connected");
+      setMessage(t("live.subConn"));
       setMicOn(true);
     } catch (err) {
       setStatus("error");
       console.error("[LiveAdvisor]", err);
-      setMessage(
-        "live.error"
-      );
+      const failed = roomRef.current;
+      roomRef.current = null;
+      await failed?.disconnect().catch(() => {});
+      setMicOn(false);
+      setMessage(t("live.error"));
     }
-  }, [attachAgentAudio]);
+  }, [attachAgentAudio, t]);
 
   const disconnect = useCallback(() => {
     const room = roomRef.current;
     if (room) {
+      cleanupTracks();
+      roomRef.current = null;
       room.disconnect().catch(() => {
         /* noop */
       });
-      roomRef.current = null;
     }
-    cleanupTracks();
     setMicOn(false);
     setStatus("idle");
     setMessage("");

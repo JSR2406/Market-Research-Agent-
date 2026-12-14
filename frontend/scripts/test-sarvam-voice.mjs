@@ -1,7 +1,7 @@
 // Browser smoke test against a locally running Next.js production build.
 // Requires playwright and a Chromium executable (CHROMIUM_PATH if not on default path).
-const { chromium } = require("playwright");
-const assert = require("node:assert/strict");
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
 
 (async () => {
   const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), headless: true, args: ["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });

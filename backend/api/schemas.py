@@ -22,6 +22,7 @@ class ChatRequest(BaseModel):
     topic: str = Field("", max_length=2000)
     lang: str = Field("auto", max_length=8)  # "auto" | "hi" | "en"
     profile: str = Field("", max_length=1500)
+    voice: bool = False  # concise, lower-token replies for spoken turns
     # Structured Business Check-up answers {field_id: text}. This is the single
     # intake layer shared with the research run; normalize_intake() drops
     # unknown ids and caps every value before it reaches an agent.

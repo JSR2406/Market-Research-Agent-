@@ -4,7 +4,7 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium", headless: true, args: ["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+  const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), headless: true, args: ["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
   try {
     const context = await browser.newContext({ permissions: ["microphone"] });
     const page = await context.newPage();
@@ -32,6 +32,7 @@ const assert = require("node:assert/strict");
         calls.push(path);
         const body = request.postDataJSON();
         assert.equal(body.message, text);
+        assert.equal(body.voice, true);
         assert.ok(body.session_id, "voice must share a chat session");
         assert.ok(body.intake && typeof body.intake === "object");
         return route.fulfill({ status: 200, headers: cors, json: { reply } });

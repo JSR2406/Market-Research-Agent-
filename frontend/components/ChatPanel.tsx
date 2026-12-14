@@ -168,7 +168,7 @@ export default function ChatPanel({
         const res = await fetch(`${API_BASE}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake }),
+          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake, ...(signal ? { voice: true } : {}) }),
           signal,
         });
         if (!res.ok) throw new Error("chat request failed");

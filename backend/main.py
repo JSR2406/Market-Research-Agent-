@@ -22,6 +22,7 @@ from backend.api.tracker import router as tracker_router
 from backend.api.advisor import router as advisor_router
 from backend.api.market import router as market_router
 from backend.api.voice import router as voice_router
+from backend.api.localization import router as localization_router
 from backend.api.chat import router as chat_router
 from backend.api.sessions import router as sessions_router
 from backend.api.langchain import router as langchain_router
@@ -152,6 +153,7 @@ app.add_middleware(
 
 app.include_router(ws_router)
 app.include_router(voice_router)
+app.include_router(localization_router)
 app.include_router(chat_router)
 app.include_router(sessions_router)
 app.include_router(langchain_router)

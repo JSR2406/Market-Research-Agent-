@@ -74,7 +74,7 @@ interface Props {
 function formatWhen(ts: number | null, locale: string): string {
   if (!ts) return "";
   try {
-    return new Date(ts * 1000).toLocaleString(locale === "hi" ? "hi-IN" : "en-IN", {
+    return new Date(ts * 1000).toLocaleString(`${locale}-IN`, {
       day: "numeric",
       month: "short",
       hour: "2-digit",

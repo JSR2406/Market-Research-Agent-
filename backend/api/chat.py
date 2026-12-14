@@ -100,6 +100,7 @@ async def chat(body: ChatRequest):
             profile=profile or build_intake_snippet(intake),
             intake=intake,
             facts_context=facts_context,
+            **({"voice": body.voice, "voice_language": body.voice_language} if body.voice or body.voice_language else {}),
         )
     except Exception as e:
         logger.error(f"[Chat] chat_agent raised unexpectedly: {e}")

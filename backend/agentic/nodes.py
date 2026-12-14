@@ -35,6 +35,7 @@ from backend.agents.planner import planner_agent, structured_plan_agent
 from backend.agents.research import research_agent
 from backend.agents.simplifier import simplifier_agent
 from backend.agents.writer import writer_agent
+from backend.core.voice_languages import UI_LANGUAGE_NAMES
 from backend.core.config import AGENTIC_REFLECTION_ENABLED, GATE_WAIT_SECONDS
 from backend.core.gates import (
     DECISION_APPROVE,
@@ -697,7 +698,7 @@ async def writer_node(state: Dict, config: RunnableConfig) -> Dict:
         "PM SVANidhi, CGTMSE, PMEGP) in English — the user must recognise them on a "
         "bank form. The JSON keys stay in English."
         if output_lang == "hi"
-        else "Write the ENTIRE advisory in simple, plain English."
+        else f"Write the ENTIRE advisory in simple {UI_LANGUAGE_NAMES.get(output_lang, 'English')} in its native script. Keep JSON keys, scheme names and amounts unchanged."
     )
     writer_task = (
         f"Topic: {topic}\n"
@@ -828,7 +829,7 @@ async def refine_node(state: Dict, config: RunnableConfig) -> Dict:
         "Keep the report in simple Hindi (Devanagari script), with scheme names "
         "and amounts in English."
         if state.get("output_lang", "en") == "hi"
-        else "Keep the report in simple English."
+        else f"Keep the report in simple {UI_LANGUAGE_NAMES.get(state.get('output_lang', 'en'), 'English')} in its native script. Preserve official scheme names and amounts."
     )
     editor_task = (
         f"Research Topic: {state.get('topic', '')}\n\n"

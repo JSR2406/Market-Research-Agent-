@@ -158,17 +158,19 @@ def _tts_model_candidates() -> list:
 # Speech-to-text
 # ─────────────────────────────────────────────────────────────────────────────
 
-async def speech_to_text(audio_bytes: bytes) -> str:
+async def speech_to_text(audio_bytes: bytes, language_code: str | None = None) -> str:
     """
     Transcribe audio bytes to text.
     Returns "" on total failure (never raises).
     """
     sarvam_key = sarvam_voice.get_key()
     if sarvam_key:
-        result = await sarvam_voice.transcribe(audio_bytes, sarvam_key)
+        result = await sarvam_voice.transcribe(audio_bytes, sarvam_key, language_code or "unknown")
         if result:
             logger.info("[Voice/STT] Sarvam engine used.")
             return result
+    if language_code and language_code not in ("en-IN", "hi-IN"):
+        return ""  # do not silently switch regional speech to another language
     key = _get_elevenlabs_key()
     if key:
         result = await _stt_elevenlabs(audio_bytes, key)
@@ -334,7 +336,7 @@ async def _stt_speech_recognition(audio_bytes: bytes) -> str:
 # Text-to-speech
 # ─────────────────────────────────────────────────────────────────────────────
 
-async def text_to_speech(text: str) -> bytes:
+async def text_to_speech(text: str, language_code: str | None = None) -> bytes:
     """
     Convert text to audio bytes.
     Returns b"" on total failure (never raises).
@@ -353,10 +355,12 @@ async def text_to_speech(text: str) -> bytes:
 
     sarvam_key = sarvam_voice.get_key()
     if sarvam_key:
-        result = await sarvam_voice.synthesize(text, sarvam_key)
+        result = await sarvam_voice.synthesize(text, sarvam_key, language_code)
         if result:
             logger.info("[Voice/TTS] Sarvam engine used.")
             return result
+    if language_code and language_code not in ("en-IN", "hi-IN"):
+        return b""  # preserve chosen language; leave the written reply available
     key = _get_elevenlabs_key()
     if key:
         result = await _tts_elevenlabs(text, key)

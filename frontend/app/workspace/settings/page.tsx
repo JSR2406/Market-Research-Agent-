@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LOCALES, type Locale } from "@/lib/i18n";
 import { advisorMe, updateAdvisor, advisorLogout, type AdvisorAuth } from "@/lib/advisor";
 import { LogOut, AlertCircle, CheckCircle2 } from "lucide-react";
 export default function SettingsPage() {
@@ -33,7 +33,7 @@ export default function SettingsPage() {
     setSaved(false);
     setLoading(true);
     try {
-      await updateAdvisor(me!.id, { name, org_name: orgName || undefined });
+      await updateAdvisor(me!.id, { name, org_name: orgName || undefined, locale });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (err: unknown) {
@@ -105,11 +105,10 @@ export default function SettingsPage() {
           <label style={{ display: "block", fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "6px" }}>{t("workspace.locale")}</label>
           <select
             value={locale}
-            onChange={(e) => setLocale(e.target.value as "en" | "hi")}
+            onChange={(e) => setLocale(e.target.value as Locale)}
             style={{ width: "100%", padding: "10px 12px", fontSize: "0.88rem", borderRadius: "var(--radius-md)", border: "1px solid var(--border-bright)", background: "var(--bg-surface)", color: "var(--text-primary)", outline: "none" }}
           >
-            <option value="en">{t("workspace.locale_en")}</option>
-            <option value="hi">{t("workspace.locale_hi")}</option>
+            {LOCALES.map(l => <option key={l.code} value={l.code} lang={l.code}>{l.native}</option>)}
           </select>
         </div>
         <button

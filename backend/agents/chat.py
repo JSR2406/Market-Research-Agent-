@@ -28,6 +28,7 @@ from backend.core.intake import (
     normalize_intake,
 )
 from backend.core.langchain_adapter import build_advisory_chain, run_prompt
+from backend.core.voice_languages import LANGUAGE_NAMES, REGIONAL_FALLBACK, contains_language_script
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +150,8 @@ async def chat_agent(
     profile: str = "",
     intake: Optional[Dict] = None,
     facts_context: str = "",
+    voice: bool = False,
+    voice_language: Optional[str] = None,
 ) -> str:
     """
     Answer a single chat turn. `chat_history` is the recent remembered
@@ -159,7 +162,9 @@ async def chat_agent(
     research run. `facts_context` is cross-session memory (business type,
     location, past eligibility, loan-ready scores) for richer personalization.
     """
-    effective = _effective_lang(message, lang)
+    regional = voice_language if voice_language in REGIONAL_FALLBACK else None
+    explicit = {"hi-IN": "hi", "en-IN": "en"}.get(voice_language or "", lang)
+    effective = "en" if regional else _effective_lang(message, explicit)
 
     # One intake layer: the structured answers always win over a caller-supplied
     # profile string, so the chat and the research run always agree.
@@ -178,7 +183,9 @@ async def chat_agent(
             "Do not repeat it verbatim; let it inform your suggestions."
         )
 
-    if effective == "hi":
+    if regional:
+        system_parts.append(f"Reply ONLY in simple {LANGUAGE_NAMES[regional]} written in its native script. Translate any follow-up questions to this language. Keep official scheme names unchanged. End with one concrete next step.")
+    elif effective == "hi":
         system_parts.append(
             "Reply ONLY in simple Hindi or Hinglish, written in Devanagari "
             "script. Keep scheme names, loan amounts and official terms "
@@ -242,15 +249,17 @@ async def chat_agent(
             + advisory_context[:2500]
         )
 
+    if voice:
+        system_parts.append("Spoken reply: answer in at most 3 short sentences, using simple language. Retain essential eligibility caveats, source identification and one concrete next step. Do not read long links aloud.")
     system_prompt = "\n\n".join(system_parts)
 
     # Build user input from recent chat history + current message
     user_parts: List[str] = []
-    for m in (chat_history or [])[-10:]:
+    for m in (chat_history or [])[-(6 if voice else 10):]:
         role = m.get("role") or "user"
         content = m.get("content") or ""
         if role in ("user", "assistant"):
-            user_parts.append(f"{role}: {content}")
+            user_parts.append(f"{role}: {content[:900] if voice else content}")
     user_parts.append(f"user: {message}")
     user_input = "\n".join(user_parts)
 
@@ -259,21 +268,23 @@ async def chat_agent(
         system_prompt,
         agent_hint="chat",
         temperature=0.6,
+        max_tokens=220 if voice else 500,
     )
     try:
         reply = await run_prompt(
             chain,
             user_input,
             agent_hint="chat",
+            **({"system_prompt": system_prompt, "max_tokens": 220} if voice else {}),
         )
         reply = (reply or "").strip()
         if reply:
-            return reply
+            return REGIONAL_FALLBACK[regional] if regional and not contains_language_script(reply, regional) else reply
         logger.warning("[Chat] LLM returned empty reply")
     except Exception as e:
         logger.error(f"[Chat] LLM failed, using heuristic fallback: {e}")
 
-    return _heuristic_reply(message, topic, effective, profile, intake_answers)
+    return REGIONAL_FALLBACK[regional] if regional else _heuristic_reply(message, topic, effective, profile, intake_answers)
 
 
 def _heuristic_reply(

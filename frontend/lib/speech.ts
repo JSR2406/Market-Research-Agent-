@@ -73,7 +73,7 @@ export function speechSupport(): SpeechSupport {
 
 /** Site locale (`en` | `hi`) → the BCP-47 tag the device expects. */
 export function speechLang(locale: string): string {
-  return locale === "hi" ? "hi-IN" : "en-IN";
+  return /^[a-z]{2}$/.test(locale) ? `${locale}-IN` : "en-IN";
 }
 
 /** A live listening session; `stop()` finishes it and still reports the words. */

@@ -17,22 +17,16 @@ import {
   User,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
+import LiveAdvisorPanel from "@/components/LiveAdvisorPanel";
 import {
   buildIntakeSummary,
   describeMissingIntake,
   type IntakeAnswers,
 } from "@/lib/intake";
-import { useI18n, type Locale } from "@/lib/i18n";
+import { useI18n, sarvamLanguage, type Locale } from "@/lib/i18n";
 import { speechSupport, startListening, type ListenSession } from "@/lib/speech";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
-
-const LANG_KEY = "grameenai_chat_lang";
-const LANGS = [
-  { value: "auto", label: "Auto" },
-  { value: "hi", label: "हिंदी" },
-  { value: "en", label: "EN" },
-];
 
 const QUICK_PROMPTS = [
   { icon: Banknote, key: "chat.quick1", label: "Which loans can I get?", lang: "en" },
@@ -64,19 +58,22 @@ export default function ChatPanel({
   topic,
   intake,
   locale,
+  voiceAdvisor = false,
 }: {
   sessionId: string;
   topic: string;
   intake: IntakeAnswers;
   /** Site language. The advisor replies in it unless the user writes otherwise. */
   locale: Locale;
+  voiceAdvisor?: boolean;
 }) {
   const { t } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const sendingRef = useRef(false);
   const [loadedHistory, setLoadedHistory] = useState(false);
-  const [lang, setLang] = useState("auto");
+  const lang = locale;
   const [listening, setListening] = useState(false);
   const [canSpeakOnDevice, setCanSpeakOnDevice] = useState(false);
   const [voiceMsg, setVoiceMsg] = useState("");
@@ -88,42 +85,6 @@ export default function ChatPanel({
   useEffect(() => {
     setCanSpeakOnDevice(speechSupport().recognition);
   }, []);
-
-  // Restore the language choice.
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(LANG_KEY);
-      if (saved === "hi" || saved === "en" || saved === "auto") setLang(saved);
-    } catch {
-      /* noop */
-    }
-  }, []);
-
-  const changeLang = (value: string) => {
-    setLang(value);
-    try {
-      window.localStorage.setItem(LANG_KEY, value);
-    } catch {
-      /* noop */
-    }
-  };
-
-  // Seed the reply language from the site language the first time, so a user
-  // browsing in Hindi gets Hindi answers without touching this toggle.
-  const seededLocale = useRef(false);
-  useEffect(() => {
-    if (seededLocale.current) return;
-    try {
-      const saved = window.localStorage.getItem(LANG_KEY);
-      if (!saved) {
-        setLang(locale);
-        window.localStorage.setItem(LANG_KEY, locale);
-      }
-    } catch {
-      /* noop */
-    }
-    seededLocale.current = true;
-  }, [locale]);
 
   // Restore remembered chat for this session (chat memory).
   useEffect(() => {
@@ -153,9 +114,10 @@ export default function ChatPanel({
   }, [messages, isLoading]);
 
   const send = useCallback(
-    async (preset?: string) => {
+    async (preset?: string, signal?: AbortSignal, voiceLanguage?: string): Promise<string | null> => {
       const text = (preset ?? input).trim();
-      if (!text || isLoading) return;
+      if (!text || sendingRef.current || signal?.aborted) return null;
+      sendingRef.current = true;
       setInput("");
       setMessages((prev) => [...prev, { role: "user", content: text }]);
       setIsLoading(true);
@@ -163,14 +125,17 @@ export default function ChatPanel({
         const res = await fetch(`${API_BASE}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake }),
+          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake, voice: !!signal, voice_language: voiceLanguage ?? sarvamLanguage(locale) }),
+          signal,
         });
+        if (!res.ok) throw new Error("chat request failed");
         const body = await res.json();
         const reply =
           typeof body?.reply === "string" && body.reply.trim()
             ? body.reply
             : t("chat.failed");
         setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+        return typeof body?.reply === "string" && body.reply.trim() ? reply : null;
       } catch {
         setMessages((prev) => [
           ...prev,
@@ -179,11 +144,13 @@ export default function ChatPanel({
             content: t("chat.offline"),
           },
         ]);
+        return null;
       } finally {
+        sendingRef.current = false;
         setIsLoading(false);
       }
     },
-    [input, isLoading, sessionId, topic, lang, intake, t]
+    [input, sessionId, topic, lang, intake, t, locale]
   );
 
   const clearChat = useCallback(async () => {
@@ -288,38 +255,6 @@ export default function ChatPanel({
                   ? t("chat.subMemory")
                   : t("chat.subNoMemory")}
           </div>
-        </div>
-        {/* Language toggle */}
-        <div
-          style={{
-            display: "flex",
-            gap: "2px",
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.12)",
-            borderRadius: "10px",
-            padding: "3px",
-          }}
-        >
-          {LANGS.map((l) => (
-            <button
-              key={l.value}
-              type="button"
-              onClick={() => changeLang(l.value)}
-              title={l.value === "hi" ? "हिंदी में जवाब पाएँ" : l.label}
-              style={{
-                border: "none",
-                background: lang === l.value ? "rgba(45,212,191,0.18)" : "transparent",
-                color: lang === l.value ? "var(--accent)" : "var(--text-muted)",
-                fontSize: "0.7rem",
-                fontWeight: 700,
-                padding: "4px 10px",
-                borderRadius: "7px",
-                cursor: "pointer",
-              }}
-            >
-              {l.label}
-            </button>
-          ))}
         </div>
         {sessionId && (
           <button
@@ -613,6 +548,7 @@ export default function ChatPanel({
           </span>
         </div>
       )}
+      {voiceAdvisor && <LiveAdvisorPanel onAsk={send} disabled={isLoading || listening} />}
     </motion.div>
   );
 }

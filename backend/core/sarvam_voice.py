@@ -4,6 +4,7 @@ import logging
 import os
 
 import httpx
+from backend.core.voice_languages import infer_language, LANGUAGE_NAMES
 
 log = logging.getLogger(__name__)
 BASE = "https://api.sarvam.ai"
@@ -25,7 +26,7 @@ def audio_file(data: bytes) -> tuple[str, bytes, str]:
     return ("audio.webm", data, "audio/webm")
 
 
-async def transcribe(data: bytes, key: str) -> str:
+async def transcribe(data: bytes, key: str, language_code: str = "unknown") -> str:
     if not data or not key:
         return ""
     try:
@@ -34,7 +35,7 @@ async def transcribe(data: bytes, key: str) -> str:
                 BASE + "/speech-to-text",
                 headers={"api-subscription-key": key},
                 files={"file": audio_file(data)},
-                data={"model": "saaras:v4", "mode": "codemix", "language_code": "unknown"},
+                data={"model": "saaras:v4", "mode": "codemix", "language_code": language_code if language_code in LANGUAGE_NAMES else "unknown"},
             )
         if response.status_code == 200:
             text = response.json().get("transcript")
@@ -45,10 +46,10 @@ async def transcribe(data: bytes, key: str) -> str:
     return ""
 
 
-async def synthesize(text: str, key: str) -> bytes:
+async def synthesize(text: str, key: str, language_code: str | None = None) -> bytes:
     if not text.strip() or not key:
         return b""
-    language = "hi-IN" if any("\u0900" <= ch <= "\u097f" for ch in text) else "en-IN"
+    language = language_code if language_code in LANGUAGE_NAMES else infer_language(text)
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=5.0)) as client:
             response = await client.post(

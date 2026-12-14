@@ -29,6 +29,7 @@ from backend.core.intake import (
 )
 from backend.core.langchain_adapter import build_advisory_chain, run_prompt
 from backend.core.voice_languages import LANGUAGE_NAMES, REGIONAL_FALLBACK, contains_language_script
+from backend.core.sarvam_voice import get_key as sarvam_key, translate_text
 
 logger = logging.getLogger(__name__)
 
@@ -279,12 +280,20 @@ async def chat_agent(
         )
         reply = (reply or "").strip()
         if reply:
-            return REGIONAL_FALLBACK[regional] if regional and not contains_language_script(reply, regional) else reply
+            if not regional or contains_language_script(reply, regional):
+                return reply
+            logger.info("[Chat] Regional reply needed deterministic translation fallback")
         logger.warning("[Chat] LLM returned empty reply")
     except Exception as e:
         logger.error(f"[Chat] LLM failed, using heuristic fallback: {e}")
 
-    return REGIONAL_FALLBACK[regional] if regional else _heuristic_reply(message, topic, effective, profile, intake_answers)
+    fallback = _heuristic_reply(message, topic, effective, profile, intake_answers)
+    if regional:
+        localized = await translate_text(fallback, regional, sarvam_key())
+        if contains_language_script(localized, regional):
+            return localized
+        return REGIONAL_FALLBACK[regional]
+    return fallback
 
 
 def _heuristic_reply(

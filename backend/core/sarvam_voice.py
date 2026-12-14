@@ -71,3 +71,22 @@ async def synthesize(text: str, key: str, language_code: str | None = None) -> b
     except Exception as error:
         log.warning("Sarvam TTS failed (%s)", type(error).__name__)
     return b""
+
+async def translate_text(text: str, language_code: str, key: str) -> str:
+    """Translate an existing English answer once, without additional LLM tokens."""
+    if not key or language_code not in LANGUAGE_NAMES or not text.strip():
+        return ""
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(15, connect=5)) as client:
+            response = await client.post(BASE + "/translate", headers={"api-subscription-key": key}, json={
+                "input": text[:2000], "source_language_code": "en-IN",
+                "target_language_code": language_code, "model": "sarvam-translate:v1",
+                "mode": "formal", "numerals_format": "international",
+            })
+        if response.status_code == 200:
+            result = response.json().get("translated_text")
+            if isinstance(result, str):
+                return result.strip()
+    except (httpx.HTTPError, ValueError, TypeError):
+        pass
+    return ""

@@ -29,6 +29,7 @@ from backend.core.eligibility import (
     eligibility_summary,
     group_by_family,
 )
+from backend.core.gates import build_scheme_gate
 from backend.core.intake import ANSWERED, THIN, UNADDRESSED, coverage_report, next_probe
 from backend.core.ledger import DONE, ledger_and_score, score_ledger
 
@@ -358,3 +359,31 @@ def test_bare_location_word_counts_as_thin():
          "location": "Pune", "age": "1–3 years", "loan": "None", "need": "A clear plan"}
     )
     assert "location" in report["thin"] or report["score"] == 100
+
+@pytest.mark.parametrize(("topic", "expected"), [
+    ("I run a tailoring shop in Pune and earn ₹25,000 per month. I want a loan of INR 2,00,000 for a sewing machine.", 200000),
+    ("Monthly sales are ₹25,000. My funding request is ₹2.5 lakh.", 250000),
+    ("Loan of ₹2.3 lakh.", 230000),
+    ("I would like a ₹2,00,000 loan for equipment and earn ₹25,000 monthly.", 200000),
+    ("I am exploring a loan. My monthly income is ₹25,000.", None),
+    ("I need a loan for 12 months and earn ₹25,000.", None),
+    ("I could borrow ₹50,000 or request a loan of ₹2 lakh.", None),
+    ("I have an existing loan of ₹2 lakh. The new request is undecided.", None),
+    ("I need a loan of ₹2 lakh to ₹3 lakh.", None),
+])
+def test_eligibility_uses_principal_not_earnings(topic, expected):
+    result = evaluate_schemes({"business": "I run a tailoring shop"}, topic)
+    assert result["amount"] == expected
+    if expected == 200000:
+        assert _verdict(result, "mudra-shishu")["status"] == WRONG_TIER
+        assert _verdict(result, "mudra-kishore")["status"] in (ELIGIBLE, LIKELY)
+
+
+def test_aif_purpose_not_inferred_from_manufacturing():
+    result = evaluate_schemes({"business": "Manufacturing", "offering": "tailored garments"})
+    aif = _verdict(result, "aif")
+    assert aif["status"] == BLOCKED
+    assert aif["failed"][0]["basis"]
+    assert "aif" not in {v["scheme_id"] for v in result["ranked"]}
+    gate = build_scheme_gate(families=result["families"])
+    assert "aif" not in {choice["value"] for choice in gate["choices"]}

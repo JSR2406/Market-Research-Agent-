@@ -1,312 +1,208 @@
 "use client";
+
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Mic, MicOff, Radio, PhoneOff, Sparkles } from "lucide-react";
-import { Room, RoomEvent, Track } from "livekit-client";
+import { Mic, Square, Volume2 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
-type Status = "idle" | "connecting" | "connected" | "error";
+type Stage = "ready" | "permission" | "recording" | "transcribing" | "thinking" | "speaking" | "error";
+const MAX_RECORD_MS = 20_000;
+const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 
-export default function LiveAdvisorPanel() {
+interface Props {
+  onAsk: (text: string, signal: AbortSignal) => Promise<string | null>;
+  disabled?: boolean;
+}
+
+export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
   const { t } = useI18n();
-  const roomRef = useRef<Room | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [status, setStatus] = useState<Status>("idle");
-  const [micOn, setMicOn] = useState(false);
-  const [message, setMessage] = useState("");
+  const [stage, setStage] = useState<Stage>("ready");
+  const [error, setError] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [partial, setPartial] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const urlRef = useRef("");
+  const busy = useRef(false);
 
-  const cleanupTracks = useCallback(() => {
-    const room = roomRef.current;
-    if (!room) return;
-    room.remoteParticipants.forEach((participant) => {
-      participant.trackPublications.forEach((pub) => {
-        const track = pub.track;
-        if (track && track.kind === Track.Kind.Audio && audioRef.current) {
-          try {
-            track.detach(audioRef.current);
-          } catch {
-            /* noop */
-          }
-        }
-      });
-    });
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
   }, []);
 
-  // Autoplay-safe: the audio element plays after a user gesture (the click).
-  const attachAgentAudio = useCallback(
-    (track: Track) => {
-      const el = audioRef.current;
-      if (!el) return;
-      try {
-        track.attach(el);
-        el.play().catch(() => {
-          /* browsers may block autoplay until first gesture; it is a click */
-        });
-      } catch {
-        /* noop */
-      }
-    },
-    []
-  );
+  const releaseMic = useCallback(() => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+  }, []);
 
-  const connect = useCallback(async () => {
-    setStatus("connecting");
-    setMessage("");
-    try {
-      const res = await fetch(`${API_BASE}/api/voice/livekit-token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      if (!res.ok) {
-        // Server details (setup instructions, status codes) go to the console
-        // only — the user sees a friendly fallback.
-        let detail = `livekit-token failed with status ${res.status}`;
-        try {
-          const body = await res.json();
-          if (typeof body?.detail === "string") detail = body.detail;
-        } catch {
-          /* keep default */
-        }
-        console.error("[LiveAdvisor]", detail);
-        throw new Error(
-          "The voice advisor isn't available right now. Please use the text chat instead."
-        );
-      }
-      const { url, token } = await res.json();
+  const clearAudio = useCallback(() => {
+    audioRef.current?.pause();
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+    urlRef.current = "";
+  }, []);
 
-      const room = new Room();
-      roomRef.current = room;
-
-      room
-        .on(RoomEvent.TrackSubscribed, (track, _publication, participant) => {
-          if (participant.identity === "advisor-agent" && track.kind === Track.Kind.Audio) attachAgentAudio(track);
-        })
-        .on(RoomEvent.TrackUnsubscribed, (track) => {
-          if (track.kind === Track.Kind.Audio && audioRef.current) {
-            try {
-              track.detach(audioRef.current);
-            } catch {
-              /* noop */
-            }
-          }
-        })
-        .on(RoomEvent.Connected, () => {
-          setStatus("connecting");
-          setMessage(t("live.connecting"));
-        });
-
-      await room.connect(url, token);
-      const hasAgent = () => room.remoteParticipants.has("advisor-agent");
-      for (let i = 0; !hasAgent() && i < 40 && roomRef.current === room; i++) {
-        await new Promise(resolve => setTimeout(resolve, 200));
-      }
-      if (roomRef.current !== room) return;
-      if (!hasAgent()) throw new Error("Voice agent unavailable");
-      room.on(RoomEvent.ParticipantDisconnected, participant => {
-        if (participant.identity === "advisor-agent") void room.disconnect();
-      });
-      room.on(RoomEvent.Disconnected, () => {
-        if (roomRef.current !== room) return;
-        roomRef.current = null;
-        setMicOn(false);
-        setStatus("error");
-        setMessage(t("live.error"));
-      });
-      await room.localParticipant.setMicrophoneEnabled(true);
-      if (roomRef.current !== room) {
-        await room.disconnect();
-        return;
-      }
-      setStatus("connected");
-      setMessage(t("live.subConn"));
-      setMicOn(true);
-    } catch (err) {
-      setStatus("error");
-      console.error("[LiveAdvisor]", err);
-      const failed = roomRef.current;
-      roomRef.current = null;
-      await failed?.disconnect().catch(() => {});
-      setMicOn(false);
-      setMessage(t("live.error"));
+  useEffect(() => () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    clearTimer();
+    const recorder = recorderRef.current;
+    if (recorder) {
+      recorder.onstop = null;
+      recorder.ondataavailable = null;
+      recorder.onerror = null;
+      if (recorder.state !== "inactive") recorder.stop();
     }
-  }, [attachAgentAudio, t]);
-
-  const disconnect = useCallback(() => {
-    const room = roomRef.current;
-    if (room) {
-      cleanupTracks();
-      roomRef.current = null;
-      room.disconnect().catch(() => {
-        /* noop */
-      });
-    }
-    setMicOn(false);
-    setStatus("idle");
-    setMessage("");
-  }, [cleanupTracks]);
-
-  const toggleMic = useCallback(async () => {
-    const room = roomRef.current;
-    if (!room || status !== "connected") return;
-    try {
-      const next = !micOn;
-      await room.localParticipant.setMicrophoneEnabled(next);
-      setMicOn(next);
-    } catch {
-      /* noop */
-    }
-  }, [micOn, status]);
+    releaseMic();
+    clearAudio();
+    busy.current = false;
+  }, [clearTimer, releaseMic, clearAudio]);
 
   useEffect(() => {
-    return () => {
-      roomRef.current?.disconnect().catch(() => {
-        /* noop */
-      });
-      roomRef.current = null;
-    };
-  }, []);
+    // Browsers may block autoplay; the visible audio player always allows replay.
+    if (audioUrl) void audioRef.current?.play().catch(() => {});
+  }, [audioUrl]);
 
-  const connected = status === "connected";
-  const buttonsEnabled = status === "idle" || status === "connected" || status === "error";
+  const stop = useCallback(() => {
+    clearTimer();
+    const recorder = recorderRef.current;
+    if (recorder?.state === "recording") recorder.stop();
+    releaseMic();
+  }, [clearTimer, releaseMic]);
+
+  const processTurn = async (blob: Blob, controller: AbortController) => {
+    const { signal } = controller;
+    try {
+      if (!blob.size || blob.size > MAX_AUDIO_BYTES) throw new Error("audio_size");
+      setStage("transcribing");
+      const form = new FormData();
+      const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+      form.append("file", blob, `voice.${extension}`);
+      const transcription = await fetch(`${API_BASE}/api/voice/transcribe`, { method: "POST", body: form, signal });
+      if (!transcription.ok) throw new Error("transcription_failed");
+      const body = await transcription.json();
+      const text = typeof body.text === "string" ? body.text.trim() : "";
+      if (!text) throw new Error("no_speech");
+      if (signal.aborted) return;
+      setStage("thinking");
+      const reply = await onAsk(text, signal);
+      if (!reply || signal.aborted) throw new Error("advisor_failed");
+      setStage("speaking");
+      // Sarvam's REST endpoint accepts up to 2,500 characters. The full answer
+      // remains in the shared chat; the audio player announces the first part.
+      const spoken = reply.slice(0, 2500);
+      setPartial(reply.length > spoken.length);
+      const synthesis = await fetch(`${API_BASE}/api/voice/speak`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: spoken }),
+        signal,
+      });
+      if (!synthesis.ok || !synthesis.headers.get("content-type")?.startsWith("audio/")) throw new Error("synthesis_failed");
+      const audio = await synthesis.blob();
+      if (signal.aborted || !audio.size) throw new Error("synthesis_failed");
+      clearAudio();
+      urlRef.current = URL.createObjectURL(audio);
+      setAudioUrl(urlRef.current);
+      setStage("ready");
+    } catch (e) {
+      if (requestRef.current !== controller) return;
+      const noSpeech = e instanceof Error && e.message === "no_speech";
+      setError(t(noSpeech ? "live.noSpeech" : "live.error"));
+      setStage("error");
+    } finally {
+      if (requestRef.current === controller) {
+        clearTimer();
+        requestRef.current = null;
+        busy.current = false;
+      }
+    }
+  };
+
+  const start = async () => {
+    if (busy.current || disabled) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError(t("live.unsupported"));
+      setStage("error");
+      return;
+    }
+    busy.current = true;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setError("");
+    setPartial(false);
+    clearAudio();
+    setAudioUrl("");
+    setStage("permission");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (requestRef.current !== controller) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      streamRef.current = stream;
+      const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find(type => MediaRecorder.isTypeSupported(type));
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+      recorder.onerror = () => {
+        clearTimer();
+        recorder.onstop = null;
+        releaseMic();
+        recorderRef.current = null;
+        requestRef.current = null;
+        busy.current = false;
+        setError(t("live.error"));
+        setStage("error");
+      };
+      recorder.onstop = () => {
+        releaseMic();
+        clearTimer();
+        recorderRef.current = null;
+        if (requestRef.current !== controller) return;
+        timerRef.current = setTimeout(() => controller.abort(), 120_000);
+        void processTurn(new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || "audio/webm" }), controller);
+      };
+      recorder.start();
+      setStage("recording");
+      timerRef.current = setTimeout(stop, MAX_RECORD_MS);
+    } catch {
+      if (requestRef.current !== controller) return;
+      clearTimer();
+      releaseMic();
+      requestRef.current = null;
+      busy.current = false;
+      setError(t("live.micError"));
+      setStage("error");
+    }
+  };
+
+  const recording = stage === "recording";
+  const idle = stage === "ready" || stage === "error";
+  const stageLabel = recording ? t("live.recording") : idle ? t("live.sub") : t(`live.stage.${stage}`);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      style={{
-        marginTop: "16px",
-        width: "100%",
-        maxWidth: "760px",
-        padding: "20px clamp(16px, 5vw, 24px)",
-        background: "rgba(139,92,246,0.05)",
-        border: "1px solid rgba(139,92,246,0.25)",
-        borderRadius: "var(--radius-xl)",
-      }}
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-        <div
-          style={{
-            width: "44px",
-            height: "44px",
-            borderRadius: "22px",
-            background:
-              status === "connected"
-                ? "linear-gradient(135deg,#4ade80,#16a34a)"
-                : "linear-gradient(135deg,#a78bfa,#7c3aed)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
-          <Radio size={20} color="#fff" />
+    <section aria-label={t("live.title")} style={{ marginTop: 16, padding: 16, border: "1px solid rgba(139,92,246,0.25)", borderRadius: 16, background: "rgba(139,92,246,0.05)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+        <Volume2 size={24} aria-hidden="true" color="var(--accent)" />
+        <div style={{ flex: 1, minWidth: 180 }}>
+          <strong>{t("live.title")}</strong>
+          <span style={{ marginLeft: 8, fontSize: "0.7rem", color: "var(--accent)" }}>Sarvam AI</span>
+          <div role="status" aria-live="polite" style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>{stageLabel}</div>
         </div>
-        <div style={{ flex: 1, minWidth: "200px" }}>
-          <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "var(--text-primary)" }}>
-            {t("live.title")}
-            <span style={{ marginLeft: "8px", fontSize: "0.6rem", color: "var(--accent)", textTransform: "uppercase", letterSpacing: "0.08em" }}>{t("live.badge")}</span>
-          </div>
-          <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-            {connected ? t("live.subConn") : t("live.sub")}
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          {connected && (
-            <button
-              type="button"
-              onClick={toggleMic}
-              title={micOn ? t("live.mute") : t("live.unmute")}
-              style={{
-                border: "1px solid rgba(255,255,255,0.15)",
-                background: "rgba(255,255,255,0.06)",
-                borderRadius: "12px",
-                padding: "10px",
-                cursor: "pointer",
-                color: "var(--text-primary)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {micOn ? <Mic size={16} /> : <MicOff size={16} color="var(--error)" />}
-            </button>
-          )}
-          {!connected ? (
-            <button
-              type="button"
-              disabled={status === "connecting" || !buttonsEnabled}
-              onClick={connect}
-              style={{
-                border: "none",
-                background: "linear-gradient(135deg,#a78bfa,#7c3aed)",
-                color: "#fff",
-                fontWeight: 700,
-                borderRadius: "12px",
-                padding: "10px 18px",
-                cursor: status === "connecting" ? "wait" : "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                opacity: buttonsEnabled ? 1 : 0.5,
-              }}
-            >
-              <Sparkles size={15} />
-              {status === "connecting" ? t("live.connecting") : t("live.start")}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={disconnect}
-              style={{
-                border: "none",
-                background: "rgba(248,113,113,0.15)",
-                color: "var(--error)",
-                fontWeight: 700,
-                borderRadius: "12px",
-                padding: "10px 18px",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-              }}
-            >
-              <PhoneOff size={15} />
-              End Call
-            </button>
-          )}
-        </div>
+        <button type="button" onClick={recording ? stop : start} disabled={!recording && (!idle || disabled)} aria-pressed={recording}
+          style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 16px", border: 0, borderRadius: 12, color: "#fff", background: recording ? "#be123c" : "#7c3aed", opacity: !recording && (!idle || disabled) ? 0.5 : 1 }}>
+          {recording ? <Square size={16} /> : <Mic size={16} />}
+          {recording ? t("live.stopAsk") : t("live.start")}
+        </button>
       </div>
-
-      {message && (
-        <p
-          style={{
-            marginTop: "12px",
-            fontSize: "0.78rem",
-            color: status === "error" ? "var(--error)" : "var(--text-muted)",
-            lineHeight: 1.5,
-          }}
-        >
-          {message}
-        </p>
-      )}
-      {status === "error" && process.env.NODE_ENV !== "production" && (
-        <p
-          style={{
-            marginTop: "6px",
-            fontSize: "0.72rem",
-            color: "var(--text-muted)",
-          }}
-        >
-          Setup: add LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET to backend/.env,
-          run <code style={{ color: "var(--accent)" }}>pip install -r backend/requirements-voice.txt</code>,
-          then <code style={{ color: "var(--accent)" }}>python -m backend.voice_agent.worker</code>.
-        </p>
-      )}
-
-      <audio ref={audioRef} style={{ display: "none" }} />
-    </motion.div>
+      <p style={{ fontSize: "0.72rem", marginTop: 10, color: "var(--text-muted)" }}>{t("live.hint")}</p>
+      {error && <p role="alert" style={{ fontSize: "0.8rem", marginTop: 8, color: "var(--error)" }}>{error}</p>}
+      {partial && <p style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{t("live.partial")}</p>}
+      {audioUrl && <audio ref={audioRef} controls src={audioUrl} aria-label={t("live.playReply")} style={{ width: "100%", marginTop: 10 }} />}
+    </section>
   );
 }

@@ -17,6 +17,7 @@ import {
   User,
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
+import LiveAdvisorPanel from "@/components/LiveAdvisorPanel";
 import {
   buildIntakeSummary,
   describeMissingIntake,
@@ -64,17 +65,20 @@ export default function ChatPanel({
   topic,
   intake,
   locale,
+  voiceAdvisor = false,
 }: {
   sessionId: string;
   topic: string;
   intake: IntakeAnswers;
   /** Site language. The advisor replies in it unless the user writes otherwise. */
   locale: Locale;
+  voiceAdvisor?: boolean;
 }) {
   const { t } = useI18n();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const sendingRef = useRef(false);
   const [loadedHistory, setLoadedHistory] = useState(false);
   const [lang, setLang] = useState("auto");
   const [listening, setListening] = useState(false);
@@ -153,9 +157,10 @@ export default function ChatPanel({
   }, [messages, isLoading]);
 
   const send = useCallback(
-    async (preset?: string) => {
+    async (preset?: string, signal?: AbortSignal): Promise<string | null> => {
       const text = (preset ?? input).trim();
-      if (!text || isLoading) return;
+      if (!text || sendingRef.current || signal?.aborted) return null;
+      sendingRef.current = true;
       setInput("");
       setMessages((prev) => [...prev, { role: "user", content: text }]);
       setIsLoading(true);
@@ -164,13 +169,16 @@ export default function ChatPanel({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake }),
+          signal,
         });
+        if (!res.ok) throw new Error("chat request failed");
         const body = await res.json();
         const reply =
           typeof body?.reply === "string" && body.reply.trim()
             ? body.reply
             : t("chat.failed");
         setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+        return typeof body?.reply === "string" && body.reply.trim() ? reply : null;
       } catch {
         setMessages((prev) => [
           ...prev,
@@ -179,11 +187,13 @@ export default function ChatPanel({
             content: t("chat.offline"),
           },
         ]);
+        return null;
       } finally {
+        sendingRef.current = false;
         setIsLoading(false);
       }
     },
-    [input, isLoading, sessionId, topic, lang, intake, t]
+    [input, sessionId, topic, lang, intake, t]
   );
 
   const clearChat = useCallback(async () => {
@@ -613,6 +623,7 @@ export default function ChatPanel({
           </span>
         </div>
       )}
+      {voiceAdvisor && <LiveAdvisorPanel onAsk={send} disabled={isLoading || listening} />}
     </motion.div>
   );
 }

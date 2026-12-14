@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, MessageSquare, Sparkles, MessageCircle } from "lucide-react";
@@ -10,8 +9,6 @@ import ChatPanel from "@/components/ChatPanel";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/useSession";
 import { answerLabel } from "@/lib/intake";
-
-const LiveAdvisorPanel = dynamic(() => import("@/components/LiveAdvisorPanel"), { ssr: false });
 
 export default function AdvisorPage() {
   const { t, locale } = useI18n();
@@ -208,10 +205,7 @@ export default function AdvisorPage() {
         </AnimatePresence>
 
         {/* Chat — the same advisor that lives on the research report, standalone */}
-        {sessionId && <ChatPanel sessionId={sessionId} topic="" intake={intake} locale={locale} />}
-
-        {/* Realtime voice advisor (LiveKit) */}
-        <LiveAdvisorPanel />
+        {sessionId && <ChatPanel sessionId={sessionId} topic="" intake={intake} locale={locale} voiceAdvisor />}
 
         {/* WhatsApp — next channel */}
         <motion.div

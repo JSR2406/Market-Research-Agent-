@@ -1,4 +1,4 @@
-# RECON.md — Saathi Integration Plan: verified current state
+# Project Recon — Saathi Integration Plan
 
 > Output of Section 1.4 recon. The plan's Section 1 is explicitly "VERIFY before
 > coding"; several of its assumptions are wrong. This file records reality and

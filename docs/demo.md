@@ -5,14 +5,13 @@ To run the full application locally, you will need two terminal tabs.
 
 ### 1. Start the Backend
 ```bash
-# Navigate to the backend directory
-cd backend
+# Run from the repository root
+python -m venv backend/.venv
+# Activate backend/.venv, then install dependencies
+pip install -r backend/requirements.txt
 
-# Activate your virtual environment (if using one)
-# e.g., source .venv/bin/activate or .venv\Scripts\activate
-
-# Run the FastAPI server
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+# Run the package entry point from the repository root
+python -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 ### 2. Start the Frontend

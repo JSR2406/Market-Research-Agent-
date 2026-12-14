@@ -187,11 +187,20 @@ market-research-agent/
 │   ├── workflows/          # Orchestration (executor) + static routing policy
 │   ├── core/               # LLM client, heuristics, web_research, ws, memory, voice, config
 │   └── data/               # Curated MSME scheme dataset
+├── docs/                   # Setup, deployment, demo, and project documentation
+├── scripts/                # Maintenance and evaluation utilities
 ├── frontend/               # Next.js 15 application
 │   ├── app/                # App Router pages
 │   └── components/         # TopicInput, AgentTimeline, AdvisoryCard
 └── assets/                 # Project media & screenshots
 ```
+
+## Documentation
+
+- [Local development](./docs/local-development.md)
+- [Deployment](./docs/deployment.md)
+- [Demo guide](./docs/demo.md)
+- [Project recon and integration plan](./docs/recon.md)
 
 ## 🚀 Getting Started
 

@@ -2,6 +2,7 @@ import json
 import logging
 from typing import Optional
 
+from backend.core.voice_languages import UI_LANGUAGE_NAMES
 from backend.core.heuristics import build_simplified_summary
 from backend.core.langchain_adapter import build_advisory_chain, run_prompt
 
@@ -27,7 +28,7 @@ async def simplifier_agent(
         "Write in very simple Hindi (Devanagari script). Keep official scheme "
         "names and amounts (Udyam, GST, MUDRA, PM SVANidhi) in English."
         if lang == "hi"
-        else "Write in very simple English."
+        else f"Write in very simple {UI_LANGUAGE_NAMES.get(lang, 'English')} in its native script; preserve scheme names and amounts."
     )
     chain = build_advisory_chain(
         (

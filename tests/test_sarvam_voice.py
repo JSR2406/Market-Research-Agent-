@@ -9,6 +9,7 @@ from unittest.mock import patch
 import httpx
 
 from backend.core import sarvam_voice
+from backend.core.voice_languages import LANGUAGE_NAMES
 
 
 def fake_wave() -> bytes:
@@ -47,6 +48,20 @@ class SarvamContractTests(unittest.TestCase):
             self.assertEqual(payload["model"], "bulbul:v3")
             return httpx.Response(200, json={"audios": [base64.b64encode(sample).decode()]})
         self.assertEqual(self.run_mock(sarvam_voice.synthesize("नमस्ते", "dummy-test-key"), handler), sample)
+
+    def test_all_supported_languages_are_forwarded(self):
+        import json
+        sample = fake_wave()
+        for language in LANGUAGE_NAMES:
+            with self.subTest(language=language):
+                def stt_handler(req):
+                    self.assertIn(language.encode(), req.content)
+                    return httpx.Response(200, json={"transcript": "test"})
+                self.assertEqual(self.run_mock(sarvam_voice.transcribe(sample, "dummy", language), stt_handler), "test")
+                def tts_handler(req):
+                    self.assertEqual(json.loads(req.content)["language_code"], language)
+                    return httpx.Response(200, json={"audios": [base64.b64encode(sample).decode()]})
+                self.assertEqual(self.run_mock(sarvam_voice.synthesize("test", "dummy", language), tts_handler), sample)
 
     def test_failure_and_invalid_audio(self):
         self.assertEqual(self.run_mock(sarvam_voice.transcribe(fake_wave(), "dummy"), lambda req: httpx.Response(401)), "")

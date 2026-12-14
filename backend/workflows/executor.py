@@ -202,7 +202,8 @@ async def run_research_workflow(
     eligibility = evaluate_schemes(intake_answers, topic)
     scored = ledger_and_score(intake_answers, topic, completed=completed_actions, eligibility=eligibility)
     eligibility_note = eligibility_note_for(eligibility)
-    output_lang = lang if lang in ("en", "hi") else "en"
+    from backend.core.voice_languages import UI_LANGUAGE_NAMES
+    output_lang = lang if lang in UI_LANGUAGE_NAMES else "en"
 
     emitter = EventEmitter(websocket, cancel_flag)
     emitter.set_token_usage_getter(lambda: SESSION_TOKEN_USAGE)

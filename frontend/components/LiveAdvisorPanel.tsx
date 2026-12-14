@@ -3,19 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, Square, Volume2 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, sarvamLanguage } from "@/lib/i18n";
 
 type Stage = "ready" | "permission" | "recording" | "transcribing" | "thinking" | "speaking" | "error";
 const MAX_RECORD_MS = 20_000;
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
-
 interface Props {
-  onAsk: (text: string, signal: AbortSignal) => Promise<string | null>;
+  onAsk: (text: string, signal: AbortSignal, language: string) => Promise<string | null>;
   disabled?: boolean;
 }
 
 export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const language = sarvamLanguage(locale);
   const [stage, setStage] = useState<Stage>("ready");
   const [error, setError] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
@@ -72,7 +72,7 @@ export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
     releaseMic();
   }, [clearTimer, releaseMic]);
 
-  const processTurn = async (blob: Blob, controller: AbortController) => {
+  const processTurn = async (blob: Blob, controller: AbortController, chosenLanguage: string) => {
     const { signal } = controller;
     try {
       if (!blob.size || blob.size > MAX_AUDIO_BYTES) throw new Error("audio_size");
@@ -80,6 +80,7 @@ export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
       const form = new FormData();
       const extension = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
       form.append("file", blob, `voice.${extension}`);
+      form.append("language_code", chosenLanguage);
       const transcription = await fetch(`${API_BASE}/api/voice/transcribe`, { method: "POST", body: form, signal });
       if (!transcription.ok) throw new Error("transcription_failed");
       const body = await transcription.json();
@@ -87,7 +88,7 @@ export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
       if (!text) throw new Error("no_speech");
       if (signal.aborted) return;
       setStage("thinking");
-      const reply = await onAsk(text, signal);
+      const reply = await onAsk(text, signal, chosenLanguage);
       if (!reply || signal.aborted) throw new Error("advisor_failed");
       setStage("speaking");
       // Sarvam's REST endpoint accepts up to 2,500 characters. The full answer
@@ -97,7 +98,7 @@ export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
       const synthesis = await fetch(`${API_BASE}/api/voice/speak`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: spoken }),
+        body: JSON.stringify({ text: spoken, language_code: chosenLanguage }),
         signal,
       });
       if (!synthesis.ok || !synthesis.headers.get("content-type")?.startsWith("audio/")) throw new Error("synthesis_failed");
@@ -164,7 +165,7 @@ export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
         recorderRef.current = null;
         if (requestRef.current !== controller) return;
         timerRef.current = setTimeout(() => controller.abort(), 120_000);
-        void processTurn(new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || "audio/webm" }), controller);
+        void processTurn(new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || "audio/webm" }), controller, language);
       };
       recorder.start();
       setStage("recording");

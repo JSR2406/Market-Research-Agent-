@@ -9,6 +9,7 @@ FastAPI validates/serializes what the frontend actually receives.
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
+from backend.core.voice_languages import VoiceLanguage
 
 # Strict session-id allowlist (P0 path-traversal guard) — mirrors core.memory.
 _SESSION_ID_PATTERN = r"^[A-Za-z0-9_-]{0,64}$"
@@ -23,6 +24,7 @@ class ChatRequest(BaseModel):
     lang: str = Field("auto", max_length=8)  # "auto" | "hi" | "en"
     profile: str = Field("", max_length=1500)
     voice: bool = False  # concise, lower-token replies for spoken turns
+    voice_language: Optional[VoiceLanguage] = None
     # Structured Business Check-up answers {field_id: text}. This is the single
     # intake layer shared with the research run; normalize_intake() drops
     # unknown ids and caps every value before it reaches an agent.
@@ -262,6 +264,7 @@ class LedgerResponse(BaseModel):
 
 class SpeakRequest(BaseModel):
     text: str = Field(..., max_length=5000)
+    language_code: Optional[VoiceLanguage] = None
 
 
 class TranscribeResponse(BaseModel):

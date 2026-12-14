@@ -29,11 +29,24 @@ import {
   type ReactNode,
 } from "react";
 
-export type Locale = "en" | "hi";
+import { API_BASE } from "@/lib/api";
+import UI_VERSION from "./uiDictionaryVersion.json";
+
+export type Locale = "en" | "hi" | "mr" | "gu" | "bn" | "ta" | "te" | "kn" | "ml" | "pa" | "or";
+export const sarvamLanguage = (locale: Locale) => locale === "or" ? "od-IN" : locale + "-IN";
 
 export const LOCALES: { code: Locale; label: string; native: string }[] = [
   { code: "en", label: "English", native: "English" },
   { code: "hi", label: "Hindi", native: "हिंदी" },
+  { code: "mr", label: "Marathi", native: "मराठी" },
+  { code: "gu", label: "Gujarati", native: "ગુજરાતી" },
+  { code: "bn", label: "Bengali", native: "বাংলা" },
+  { code: "ta", label: "Tamil", native: "தமிழ்" },
+  { code: "te", label: "Telugu", native: "తెలుగు" },
+  { code: "kn", label: "Kannada", native: "ಕನ್ನಡ" },
+  { code: "ml", label: "Malayalam", native: "മലയാളം" },
+  { code: "pa", label: "Punjabi", native: "ਪੰਜਾਬੀ" },
+  { code: "or", label: "Odia", native: "ଓଡ଼ିଆ" },
 ];
 
 const STORAGE_KEY = "grameenai_locale";
@@ -556,6 +569,7 @@ const EN: Record<string, string> = {
   "live.hint": "Audio is sent to the configured speech service for transcription. Each recording stops after 20 seconds.",
   "live.recording": "Recording — tap Stop & Ask when you finish.",
   "live.stopAsk": "Stop & Ask",
+  "live.language": "Voice language",
   "live.stage.permission": "Waiting for microphone permission…",
   "live.stage.transcribing": "Understanding your question…",
   "live.stage.thinking": "Preparing your advisory answer…",
@@ -1257,6 +1271,7 @@ const HI: Record<string, string> = {
   "live.hint": "रिकॉर्डिंग को ट्रांसक्रिप्शन के लिए कॉन्फ़िगर की गई वॉइस सेवा पर भेजा जाता है। रिकॉर्डिंग 20 सेकंड में रुक जाती है।",
   "live.recording": "रिकॉर्डिंग हो रही है — बोलने के बाद रोककर पूछें।",
   "live.stopAsk": "रोकें और पूछें",
+  "live.language": "आवाज़ की भाषा",
   "live.stage.permission": "माइक्रोफ़ोन की अनुमति का इंतज़ार…",
   "live.stage.transcribing": "आपका सवाल समझ रहे हैं…",
   "live.stage.thinking": "सलाह तैयार कर रहे हैं…",
@@ -1457,7 +1472,24 @@ const HI: Record<string, string> = {
   "workspace.error": "कुछ गलत हो गया।",
 };
 
-const DICTIONARIES: Record<Locale, Record<string, string>> = { en: EN, hi: HI };
+const DICTIONARIES: Partial<Record<Locale, Record<string, string>>> = { en: EN, hi: HI };
+
+// Instant navigation even on a cold translation service or offline.
+const NAV_KEYS = ["nav.home", "nav.research", "nav.advisor", "nav.schemes", "nav.dpr", "nav.tracker", "nav.history"];
+const NAV_LABELS: Partial<Record<Locale, string[]>> = {
+  mr: ["मुख्यपृष्ठ", "संशोधन", "सल्लागार", "योजना", "अहवाल", "मागोवा", "इतिहास"],
+  gu: ["મુખ્ય પૃષ્ઠ", "સંશોધન", "સલાહકાર", "યોજનાઓ", "અહેવાલ", "ટ્રેકર", "ઇતિહાસ"],
+  bn: ["হোম", "গবেষণা", "পরামর্শদাতা", "প্রকল্প", "প্রতিবেদন", "ট্র্যাকার", "ইতিহাস"],
+  ta: ["முகப்பு", "ஆராய்ச்சி", "ஆலோசகர்", "திட்டங்கள்", "அறிக்கை", "கண்காணிப்பு", "வரலாறு"],
+  te: ["హోమ్", "పరిశోధన", "సలహాదారు", "పథకాలు", "నివేదిక", "ట్రాకర్", "చరిత్ర"],
+  kn: ["ಮುಖಪುಟ", "ಸಂಶೋಧನೆ", "ಸಲಹೆಗಾರ", "ಯೋಜನೆಗಳು", "ವರದಿ", "ಟ್ರ್ಯಾಕರ್", "ಇತಿಹಾಸ"],
+  ml: ["ഹോം", "ഗവേഷണം", "ഉപദേശകൻ", "പദ്ധതികൾ", "റിപ്പോർട്ട്", "ട്രാക്കർ", "ചരിത്രം"],
+  pa: ["ਮੁੱਖ ਪੰਨਾ", "ਖੋਜ", "ਸਲਾਹਕਾਰ", "ਯੋਜਨਾਵਾਂ", "ਰਿਪੋਰਟ", "ਟ੍ਰੈਕਰ", "ਇਤਿਹਾਸ"],
+  or: ["ମୁଖ୍ୟ ପୃଷ୍ଠା", "ଗବେଷଣା", "ପରାମର୍ଶଦାତା", "ଯୋଜନା", "ରିପୋର୍ଟ", "ଟ୍ରାକର", "ଇତିହାସ"],
+};
+function navLabel(locale: Locale, key: string) {
+  return NAV_LABELS[locale]?.[NAV_KEYS.indexOf(key)];
+}
 
 type Vars = Record<string, string | number>;
 
@@ -1473,7 +1505,8 @@ type LocaleContextValue = {
   setLocale: (l: Locale) => void;
   t: (key: string, vars?: Vars) => string;
   /** Send the site language to the backend so the advisory matches the UI. */
-  backendLang: "en" | "hi";
+  backendLang: Locale;
+  translationStatus: "ready" | "loading" | "partial";
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -1482,18 +1515,52 @@ function detectLocale(): Locale {
   if (typeof window === "undefined") return "en";
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "hi" || saved === "en") return saved;
+    if (LOCALES.some(l => l.code === saved)) return saved as Locale;
   } catch {
     /* private mode */
   }
   const nav = window.navigator?.language ?? "";
-  return nav.toLowerCase().startsWith("hi") ? "hi" : "en";
+  return LOCALES.find(l => l.code === nav.toLowerCase().split("-")[0])?.code ?? "en";
 }
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   // Starts as "en" so the server and client render identically; the real
   // preference is applied after mount, which avoids a hydration mismatch.
   const [locale, setLocaleState] = useState<Locale>("en");
+  const [regional, setRegional] = useState<{ locale: Locale; strings: Record<string, string>; status: "ready" | "loading" | "partial" }>({ locale: "en", strings: {}, status: "ready" });
+
+  useEffect(() => {
+    if (DICTIONARIES[locale]) return;
+    const controller = new AbortController();
+    const storageKey = `saathi-ui-${UI_VERSION.version}-${locale}`;
+    let cached: Record<string, Record<string, string>> = {};
+    try { cached = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch { /* no cache */ }
+    const strings = () => Object.assign({}, ...Object.values(cached));
+    setRegional({ locale, strings: strings(), status: "loading" });
+    let cursor = 0;
+    const load = async () => {
+      while (!controller.signal.aborted && cursor < UI_VERSION.count) {
+        const batch = cursor++;
+        if (cached[batch]) continue;
+        try {
+          const response = await fetch(`${API_BASE}/api/localization/ui/${UI_VERSION.version}/${sarvamLanguage(locale)}/${batch}`, { signal: controller.signal });
+          if (!response.ok) continue;
+          const data = await response.json();
+          if (!data.strings || controller.signal.aborted) continue;
+          cached[batch] = data.strings;
+          setRegional({ locale, strings: strings(), status: "loading" });
+          try { localStorage.setItem(storageKey, JSON.stringify(cached)); } catch { /* session only */ }
+        } catch { /* English fallback */ }
+      }
+    };
+    void Promise.all([load(), load()]).then(() => {
+      if (!controller.signal.aborted) {
+        const result = strings();
+        setRegional({ locale, strings: result, status: Object.keys(result).length >= Object.keys(EN).length ? "ready" : "partial" });
+      }
+    });
+    return () => controller.abort();
+  }, [locale]);
 
   useEffect(() => {
     setLocaleState(detectLocale());
@@ -1514,16 +1581,16 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   const t = useCallback(
     (key: string, vars?: Vars) => {
-      const dict = DICTIONARIES[locale] ?? EN;
-      const template = dict[key] ?? EN[key] ?? key;
+      const dict = DICTIONARIES[locale] ?? (regional.locale === locale ? regional.strings : EN);
+      const template = navLabel(locale, key) ?? dict[key] ?? EN[key] ?? key;
       return interpolate(template, vars);
     },
-    [locale]
+    [locale, regional]
   );
 
   const value = useMemo<LocaleContextValue>(
-    () => ({ locale, setLocale, t, backendLang: locale === "hi" ? "hi" : "en" }),
-    [locale, setLocale, t]
+    () => ({ locale, setLocale, t, backendLang: locale, translationStatus: DICTIONARIES[locale] ? "ready" : regional.locale === locale ? regional.status : "loading" }),
+    [locale, setLocale, t, regional]
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
@@ -1536,7 +1603,7 @@ export function useI18n(): LocaleContextValue {
     // render) still gets working English rather than a crash.
     const t = (key: string, vars?: Vars) =>
       interpolate(EN[key] ?? key, vars);
-    return { locale: "en", setLocale: () => {}, t, backendLang: "en" };
+    return { locale: "en", setLocale: () => {}, t, backendLang: "en", translationStatus: "ready" };
   }
   return ctx;
 }

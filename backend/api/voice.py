@@ -14,7 +14,8 @@ dependency return a clear 503 instead of crashing.
 import logging
 import uuid
 
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from backend.core.voice_languages import VoiceLanguage
 from fastapi.responses import Response
 
 from backend.api.schemas import (
@@ -44,7 +45,7 @@ async def voice_status_endpoint() -> dict:
 
 
 @router.post("/transcribe", response_model=TranscribeResponse)
-async def transcribe(file: UploadFile = File(...)):
+async def transcribe(file: UploadFile = File(...), language_code: VoiceLanguage | None = Form(None)):
     """
     Accept an uploaded audio file, return {"text": "..."}.
     Falls back gracefully — never crashes.
@@ -55,7 +56,7 @@ async def transcribe(file: UploadFile = File(...)):
             raise HTTPException(status_code=413, detail="Audio file too large (max 5 MB).")
         if not audio_bytes:
             raise HTTPException(status_code=400, detail="Empty audio file.")
-        text = await speech_to_text(audio_bytes)
+        text = await speech_to_text(audio_bytes, language_code=language_code) if language_code else await speech_to_text(audio_bytes)
         if not text:
             return {"text": "", "warning": "Could not understand audio — please type instead."}
         return {"text": text}
@@ -75,7 +76,7 @@ Accept {"text": "..."}, return audio bytes (MP3 or WAV by engine).
     try:
         if not body.text.strip():
             raise HTTPException(status_code=400, detail="Empty text.")
-        audio_bytes = await text_to_speech(body.text)
+        audio_bytes = await text_to_speech(body.text, language_code=body.language_code) if body.language_code else await text_to_speech(body.text)
         if not audio_bytes:
             raise HTTPException(status_code=503, detail="Voice synthesis unavailable right now.")
         # The open-source Piper tier returns RIFF/WAV while cloud tiers return MP3 —

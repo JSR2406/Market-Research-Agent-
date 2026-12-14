@@ -29,6 +29,8 @@ foundation of WS-11 and is unit-tested in tests/test_advisor_repo.py.
 
 from __future__ import annotations
 
+from backend.core.voice_languages import UI_LANGUAGE_NAMES
+
 import hashlib
 import json
 import logging
@@ -173,7 +175,7 @@ def create_advisor(
         "name": name.strip(),
         "org_name": (org_name or "").strip(),
         "phone": (phone or "").strip(),
-        "locale": locale if locale in ("en", "hi") else "en",
+        "locale": locale if locale in UI_LANGUAGE_NAMES else "en",
         "plan": plan,
         "password_hash": hash_password(password),
         "created_at": now,
@@ -220,7 +222,7 @@ def update_advisor(
     if phone is not None:
         advisor["phone"] = phone.strip()
     if locale is not None:
-        advisor["locale"] = locale if locale in ("en", "hi") else advisor.get("locale", "en")
+        advisor["locale"] = locale if locale in UI_LANGUAGE_NAMES else advisor.get("locale", "en")
     if plan is not None:
         advisor["plan"] = plan
     advisor["updated_at"] = time.time()

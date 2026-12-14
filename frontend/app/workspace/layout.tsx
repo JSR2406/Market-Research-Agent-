@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LOCALES, type Locale } from "@/lib/i18n";
 import { getToken, clearToken } from "@/lib/advisor";
 import { Layout, LogOut, Users, FileText, Settings } from "lucide-react";
 
@@ -156,7 +156,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
           <select
             value={locale}
             onChange={(e) => {
-              setLocale(e.target.value as "en" | "hi");
+              setLocale(e.target.value as Locale);
             }}
             style={{
               background: "transparent",
@@ -167,8 +167,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
               outline: "none",
             }}
           >
-            <option value="en">{t("workspace.locale_en")}</option>
-            <option value="hi">{t("workspace.locale_hi")}</option>
+            {LOCALES.map(l => <option key={l.code} value={l.code} lang={l.code}>{l.native}</option>)}
           </select>
         </label>
       </div>

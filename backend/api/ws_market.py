@@ -50,7 +50,8 @@ router = APIRouter()
 
 MAX_TOPIC_CHARS = 4000
 MAX_PROFILE_CHARS = 1500
-VALID_LANGS = ("en", "hi")
+from backend.core.voice_languages import UI_LANGUAGE_NAMES
+VALID_LANGS = tuple(UI_LANGUAGE_NAMES)
 
 
 def _as_lang(value) -> str:

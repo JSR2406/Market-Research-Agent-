@@ -26,6 +26,13 @@ def test_regional_reply_language_and_safe_fallback():
         assert "नमस्कार" in reply
         assert "Marathi" in build.call_args.args[0]
         assert run.call_args.kwargs["max_tokens"] == 220
-    with patch.object(chat, "build_advisory_chain", return_value=object()), patch.object(chat, "run_prompt", new_callable=AsyncMock, return_value="English only"):
+    with patch.object(chat, "build_advisory_chain", return_value=object()), patch.object(chat, "run_prompt", new_callable=AsyncMock, return_value="English only"), patch.object(chat, "translate_text", new_callable=AsyncMock, return_value=""):
         reply = asyncio.run(chat.chat_agent("வணக்கம்", voice=True, voice_language="ta-IN"))
         assert reply == chat.REGIONAL_FALLBACK["ta-IN"]
+
+
+def test_regional_deterministic_fallback_is_translated():
+    with patch.object(chat, "build_advisory_chain", return_value=object()), patch.object(chat, "run_prompt", new_callable=AsyncMock, return_value="English only"), patch.object(chat, "translate_text", new_callable=AsyncMock, return_value="तुमच्या दुकानाचे रोजचे हिशेब लिहा.") as translate:
+        reply = asyncio.run(chat.chat_agent("Small shop advice", voice_language="mr-IN"))
+        assert "हिशेब" in reply
+        assert translate.call_args.args[1] == "mr-IN"

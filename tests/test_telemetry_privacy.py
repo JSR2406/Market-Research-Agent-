@@ -4,6 +4,8 @@ from backend.core.telemetry import create_provider
 from backend.core import agent_execution
 
 def test_trace_privacy(monkeypatch):
+    # Test the privacy of emitted spans independently of production sampling.
+    monkeypatch.setenv('OTEL_TRACES_SAMPLER', 'always_on')
     exporter=InMemorySpanExporter(); provider=create_provider(exporter)
     monkeypatch.setattr(agent_execution,'tracer',provider.get_tracer('test'))
     async def fail(q): raise RuntimeError('secret document contents')

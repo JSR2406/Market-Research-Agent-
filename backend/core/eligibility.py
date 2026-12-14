@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 import re
+from decimal import Decimal
 from typing import Dict, List, Optional, Tuple
 
 from backend.core.business import (
@@ -33,7 +34,7 @@ from backend.core.business import (
     is_known,
     classify_business,
 )
-from backend.core.heuristics import load_schemes, parse_amount
+from backend.core.heuristics import load_schemes
 from backend.core.intake import normalize_intake
 
 logger = logging.getLogger(__name__)
@@ -84,28 +85,56 @@ def _loan_history_value(intake: Dict[str, str]) -> str:
     return ""
 
 
-_LOAN_CUE_RE = re.compile(
-    r"\bloan\b|\bborrow\b|\bborrowing\b|\blend\b|\budhaar\b|\bapply\b|"
-    r"in\s*need\s*of\s*money|need\s*(a\s*)?loan|want\s*(a\s*)?loan|"
-    r"paisa\s*chahiye|loan\s*(of|for)|कर्ज़|कर्ज|लेना|पैसा\s*चाहिए",
+# Match a number *attached to* a funding cue rather than treating the first
+# number in any borrowing-related message as requested principal.
+_LOAN_MONEY = (
+    r"(?:₹\s*|\b(?:inr|rs\.?)\s*)?"
+    r"(?P<value>\d+(?:,\d+)*(?:\.\d+)?)"
+    r"(?:\s*(?P<unit>lakhs?|lacs?|crores?|k|लाख|करोड़))?"
+    r"(?!\d|[,.]\d|[^\W\d_])"
+)
+_LOAN_BEFORE_AMOUNT = re.compile(
+    r"\b(?:loan(?:\s+(?:request|amount))?|borrow(?:ing)?|funding(?:\s+request)?)"
+    r"\s*(?:(?:of|for|is)\s+|[:=]\s*)?" + _LOAN_MONEY,
     re.IGNORECASE,
 )
+_LOAN_AFTER_AMOUNT = re.compile(
+    r"(?<![\w,.])" + _LOAN_MONEY
+    + r"\s*(?:as\s+(?:a\s+)?|(?:of|in)\s+)?(?:loan|funding)\b",
+    re.IGNORECASE,
+)
+_NON_PRINCIPAL_AFTER_AMOUNT = re.compile(
+    r"^\s*(?:/\s*mo(?:nth)?\b|(?:per|a|each)\s+month\b|monthly\b|(?:to\s+|[-–]\s*)(?:₹\s*|(?:inr|rs\.?)\s*)?\d)",
+    re.IGNORECASE,
+)
+_HISTORICAL_LOAN = re.compile(
+    r"\b(?:existing|previous|old|outstanding|prior|current|repaid|approved)\s+(?:a\s+)?$",
+    re.IGNORECASE,
+)
+_LOAN_UNITS = {"lakh": 100_000, "lac": 100_000, "crore": 10_000_000,
+               "k": 1000, "लाख": 100_000, "करोड़": 10_000_000}
 
 
 def _amount_for(topic: str, explicit: Optional[int]) -> Optional[int]:
-    """
-    The loan amount the user is actually asking for, or None.
-
-    Deliberately conservative: a bare number is only read as a loan amount when
-    the message also mentions borrowing. Using monthly earnings here would be
-    wrong — someone earning ₹40,000 a month is not asking for a ₹40,000 loan,
-    and tier advice built on that would actively mislead.
-    """
-    if explicit:
-        return explicit
-    if topic and _LOAN_CUE_RE.search(topic):
-        return parse_amount(topic)
-    return None
+    """Use an explicit amount or one unambiguous principal mentioned in text."""
+    if explicit is not None:
+        return explicit if explicit > 0 else None
+    amounts = set()
+    for pattern in (_LOAN_BEFORE_AMOUNT, _LOAN_AFTER_AMOUNT):
+        for m in pattern.finditer(topic or ""):
+            if _NON_PRINCIPAL_AFTER_AMOUNT.match(topic[m.end():]) or _HISTORICAL_LOAN.search(topic[max(0, m.start() - 30):m.start()]):
+                continue
+            number = m["value"].replace(",", "")
+            unit = (m["unit"] or "").lower().removesuffix("s")
+            # Do not interpret duration/count such as 'loan for 12 months'.
+            if not unit and not any(mark in m.group(0).lower() for mark in ("₹", "inr", "rs", ",")) and len(number) < 4:
+                continue
+            if len(number) > 15:
+                continue
+            amount = int(Decimal(number) * _LOAN_UNITS.get(unit, 1))
+            if amount > 0:
+                amounts.add(amount)
+    return next(iter(amounts)) if len(amounts) == 1 else None
 
 
 def _tier_for(amount: Optional[int], schemes: List[Dict], tier_group: str) -> Optional[Dict]:
@@ -168,6 +197,17 @@ def _evaluate_check(
             )
         return None, None
 
+    if ctype == "requires_project_review":
+        # The current intake does not verify project category. A generic
+        # business-class label must not approve a purpose-specific scheme.
+        return (
+            {
+                "kind": "rule", "severity": "blocking", "label": label, "basis": basis,
+                "action": check.get("action", ""),
+            },
+            False,
+        )
+
     if ctype == "requires_document":
         if _registered_yes(intake):
             return (
@@ -205,7 +245,7 @@ def _evaluate_check(
 
 # Only these check types decide anything. Notes never move the score.
 _SCORED_TYPES = frozenset(
-    {"business_class_in", "business_class_not_in", "requires_document", "loan_history_not"}
+    {"business_class_in", "business_class_not_in", "requires_document", "loan_history_not", "requires_project_review"}
 )
 
 

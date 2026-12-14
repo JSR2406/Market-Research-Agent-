@@ -1325,17 +1325,13 @@
     "loan_ceiling": "3% interest subvention on loans up to ₹2 crore per project (the loan itself can be higher), lending-rate cap 9%, credit guarantee up to ₹2 crore; subvention for up to 7 years",
     "checks": [
       {
-        "id": "infra_class",
-        "type": "business_class_in",
-        "values": [
-          "agriculture_crop",
-          "agriculture_allied",
-          "manufacturing"
-        ],
-        "severity": "qualifying",
-        "label": "For cold chains, warehouses, processing and packaging units serving farm produce",
-        "label_hi": "खेती की उपज के लिए कोल्ड चेन, गोदाम, प्रसंस्करण और पैकेजिंग इकाइयों के लिए",
-        "basis": "eligibility_rules: Cold chains, warehouses, pack houses, processing units"
+        "id": "verify_aif_project",
+        "type": "requires_project_review",
+        "severity": "blocking",
+        "label": "Confirm an eligible agricultural infrastructure project before selecting this scheme",
+        "label_hi": "इस योजना को चुनने से पहले पात्र कृषि अवसंरचना परियोजना की पुष्टि करें",
+        "basis": "Agriculture Infrastructure Fund Scheme Guidelines, section 6: eligible post-harvest projects and community farming assets",
+        "action": "Check the proposed use against section 6 of the official AIF guidelines."
       },
       {
         "id": "borrower_note",

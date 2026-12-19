@@ -58,7 +58,7 @@ class NearbyPlaces:
                 rows = payload["elements"]
                 if not isinstance(rows, list) or payload.get("remark"):
                     raise ValueError("incomplete response")
-            except (httpx.HTTPError, TimeoutError, TypeError, KeyError, ValueError) as exc:
+            except (httpx.HTTPError, httpx.InvalidURL, TimeoutError, ImportError, TypeError, KeyError, ValueError) as exc:
                 raise MapUnavailable from exc
 
             places = []

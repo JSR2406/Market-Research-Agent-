@@ -70,3 +70,16 @@ def test_partial_provider_result_is_not_reported_as_empty(monkeypatch):
     })
     assert response.status_code == 503
     assert "timeout" not in response.text
+
+
+def test_incompatible_provider_proxy_is_reported_as_unavailable(monkeypatch):
+    monkeypatch.setenv("OSM_OVERPASS_URL", "https://map.example/interpreter")
+    service = NearbyPlaces()
+    monkeypatch.setattr(service, "_request", AsyncMock(side_effect=ImportError("proxy dependency")))
+    monkeypatch.setattr(local_market, "service", service)
+    api = client()
+    response = api.post("/api/local-market/nearby", json={
+        "latitude": 18.52, "longitude": 73.857, "category": "food",
+    })
+    assert response.status_code == 503
+    assert "proxy dependency" not in response.text

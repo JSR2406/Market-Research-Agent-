@@ -273,3 +273,23 @@ This project is open-source and available under the [MIT License](LICENSE).
 ---
 
 Built with ❤️ by [Janmejay Singh](https://github.com/JSR2406)
+
+### OpenStreetMap Local Market Explorer
+
+On **Research → Local Market Explorer**, choose a city center or a public
+landmark pin, business type and goal. The Business Check-up can suggest a city
+and business category; both are editable. The panel gives a local field-check
+plan, with an OpenStreetMap view and explicit coverage limitations. It does
+not infer demand, footfall, revenue, or eligibility from mapped features.
+
+No key is needed for the OpenStreetMap view. It loads only after a user action;
+the browser can also open the same view directly in OpenStreetMap. The separate
+nearby-listings option uses Overpass only when an operator sets
+`OSM_OVERPASS_URL` on FastAPI to a self-hosted or approved hosted HTTPS
+interpreter endpoint. Use a provider appropriate for the anticipated traffic;
+do not rely on the community public instance as a production app backend
+([Overpass service guidance](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html)).
+The endpoint uses bounded category/radius queries, a per-worker throttle, and
+an in-memory cache. For multi-worker rollouts use a shared request budget or
+a provider-managed limit. Provider errors do not block map viewing or advice.
+Map data: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).

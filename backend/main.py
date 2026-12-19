@@ -21,6 +21,7 @@ from backend.api.analytics import router as analytics_router
 from backend.api.tracker import router as tracker_router
 from backend.api.advisor import router as advisor_router
 from backend.api.market import router as market_router
+from backend.api.local_market import router as local_market_router
 from backend.api.voice import router as voice_router
 from backend.api.localization import router as localization_router
 from backend.api.chat import router as chat_router
@@ -165,6 +166,7 @@ app.include_router(schemes_router)
 app.include_router(analytics_router)
 app.include_router(tracker_router)
 app.include_router(market_router)
+app.include_router(local_market_router)
 app.include_router(advisor_router)
 app.include_router(whatsapp_router)
 

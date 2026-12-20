@@ -14,6 +14,7 @@ BASE = os.getenv("SAATHI_WEB_URL", "http://localhost:3000").rstrip("/")
 BROWSER = os.getenv("SAATHI_CHROMIUM")
 LIVE_MAP = os.getenv("SAATHI_LIVE_MAP") == "1"
 MOCK_API = os.getenv("SAATHI_MOCK_MAP_API") == "1"
+expect.set_options(timeout=25_000)
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(

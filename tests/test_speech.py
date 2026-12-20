@@ -70,9 +70,10 @@ def test_speech_degrades_quietly_without_the_apis():
 
 def test_the_speech_language_follows_the_site_locale():
     source = _read(SPEECH)
-    assert 'locale === "hi"' in source
-    assert "hi-IN" in source, "a Hindi page must be spoken (and heard) in Hindi"
-    assert "en-IN" in source
+    assert "const lang = speechLang(handlers.locale)" in source
+    assert "recognition.lang = lang" in source
+    assert "const tag = speechLang(locale)" in source
+    assert "utterance.lang = tag" in source
 
 
 # ── listening and speaking are wired, with the server as fallback ─────────────

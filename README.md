@@ -273,3 +273,41 @@ This project is open-source and available under the [MIT License](LICENSE).
 ---
 
 Built with ❤️ by [Janmejay Singh](https://github.com/JSR2406)
+
+### OpenStreetMap Local Market Explorer
+
+On **Research → Local Market Explorer**, choose a city center or a public
+landmark pin, business type and goal. The Business Check-up can suggest a city
+and business category; both are editable. The panel gives a local field-check
+plan, with an OpenStreetMap view and explicit coverage limitations. It does
+not infer demand, footfall, revenue, or eligibility from mapped features.
+
+No key is needed for the OpenStreetMap view. It loads only after a user action;
+the browser can also open the same view directly in OpenStreetMap. The separate
+nearby-listings option uses Overpass only when an operator sets
+`OSM_OVERPASS_URL` on FastAPI to a self-hosted or approved hosted HTTPS
+interpreter endpoint. Use a provider appropriate for the anticipated traffic;
+do not rely on the community public instance as a production app backend
+([Overpass service guidance](https://dev.overpass-api.de/overpass-doc/en/preface/commons.html)).
+The endpoint uses bounded category/radius queries, a per-worker throttle, and
+an in-memory cache. For multi-worker rollouts use a shared request budget or
+a provider-managed limit. Provider errors do not block map viewing or advice.
+Map data: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+**Release and pilot checks.** Deploy the frontend and backend versions together.
+In a map-only rollout `GET /api/local-market/status` must return
+`{"nearby_enabled":false}`; a 404 means the backend revision has not caught up.
+An unset/unavailable provider is not a reason to block the OpenStreetMap view
+or checklists. Keep the optional provider off until approved, then verify
+coverage, errors and quotas with public sample locations. Do not turn on
+`OSM_OVERPASS_ALLOW_LOCAL_TEST` outside an isolated local test.
+
+For preview or local QA, install Python Playwright and its Chromium build,
+then run `python scripts/browser_local_market_smoke.py`. It exercises mobile
+profile defaults, geography, goal changes, public map links and Hindi copy.
+Set `SAATHI_WEB_URL` for a preview you are authorized to access,
+`SAATHI_MOCK_MAP_API=1` to exercise an optional provider failure, or
+`SAATHI_LIVE_MAP=1` to request one real public map embed. The default uses a
+map fixture to keep the browser test repeatable. For a human pilot, let users
+pick public landmarks; ask them to complete a neighborhood check without
+help and record where they got stuck. Do not collect their addresses or loan data.

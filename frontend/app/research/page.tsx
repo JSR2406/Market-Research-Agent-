@@ -9,6 +9,7 @@ import Usps from "@/components/Usps";
 import StartupQuiz, { type ProfileInit } from "@/components/StartupQuiz";
 import { SiteHeader } from "@/components/SiteHeader";
 import SessionHistory from "@/components/SessionHistory";
+import LocalMarket from "@/components/LocalMarket";
 const CashflowSimulator = dynamic(() => import("@/components/CashflowSimulator"), { ssr: false });
 const MarketCheck = dynamic(() => import("@/components/MarketCheck"), { ssr: false });
 import { useI18n } from "@/lib/i18n";
@@ -562,6 +563,7 @@ export default function ResearchPage() {
 
       {/* Business Check-up — optional quick questions that sharpen the first report */}
       <StartupQuiz value={profile} onChange={changeProfile} />
+      <a href="#local-market" className="mb-4 text-sm text-[var(--accent)] underline">{t("local.title")}</a>
 
       {/* Main input */}
       <div style={{ width: "100%", maxWidth: "760px" }}>
@@ -693,6 +695,7 @@ export default function ResearchPage() {
       <CashflowSimulator />
 
       {/* Live market check — published prices with the date they belong to */}
+      <LocalMarket profile={profile} />
       <MarketCheck />
 
       {/* The advisor chat and the live voice advisor now live on their own page,

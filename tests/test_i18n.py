@@ -198,4 +198,6 @@ def test_ws_lang_is_validated_server_side():
     # Anything unexpected falls back rather than reaching an LLM prompt.
     for bad in (None, 123, "fr", "hi; drop table", ["hi"], {"a": 1}, ""):
         assert _as_lang(bad) == "en", f"{bad!r} should fall back to English"
-    assert set(VALID_LANGS) == {"en", "hi"}
+    assert set(VALID_LANGS) == {"en", "hi", "mr", "gu", "bn", "ta", "te", "kn", "ml", "pa", "or"}
+    for locale in VALID_LANGS:
+        assert _as_lang(f" {locale.upper()} ") == locale

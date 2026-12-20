@@ -83,3 +83,27 @@ def test_incompatible_provider_proxy_is_reported_as_unavailable(monkeypatch):
     })
     assert response.status_code == 503
     assert "proxy dependency" not in response.text
+
+
+def test_unapproved_http_and_community_overpass_are_not_enabled(monkeypatch):
+    for value in ("http://remote.test/api/interpreter", "https://overpass-api.de/api/interpreter"):
+        monkeypatch.setenv("OSM_OVERPASS_URL", value)
+        assert client().get("/api/local-market/status").json() == {"nearby_enabled": False}
+
+
+def test_provider_rows_outside_the_search_radius_and_duplicates_are_removed(monkeypatch):
+    monkeypatch.setenv("OSM_OVERPASS_URL", "https://map.example/interpreter")
+    service = NearbyPlaces()
+    near = {"type": "node", "id": 10, "lat": 18.521, "lon": 73.857, "tags": {"name": "Near"}}
+    far = {"type": "node", "id": 11, "lat": 19.0, "lon": 73.857, "tags": {"name": "Far"}}
+    monkeypatch.setattr(service, "_request", AsyncMock(return_value={"elements": [near, near, far]}))
+    result = asyncio.run(service.lookup(18.52, 73.857, "food", 500))
+    assert [row["name"] for row in result["places"]] == ["Near"]
+    assert result["fetched_at"].endswith("+00:00")
+
+
+def test_private_inputs_are_rejected_at_the_boundary():
+    api = client()
+    base = {"latitude": 18.52, "longitude": 73.857, "category": "food"}
+    for extra in ({"latitude": "18.52"}, {"business_profile": "private notes"}, {"latitude": 89}):
+        assert api.post("/api/local-market/nearby", json=base | extra).status_code == 422

@@ -43,3 +43,55 @@ export function osmLinks(latitude: number, longitude: number, radius: number) {
   return { lat, lon, embed: osm + "/export/embed.html?" + params,
     full: osm + "/?mlat=" + lat + "&mlon=" + lon + "#map=" + zoom + "/" + lat + "/" + lon };
 }
+
+export const areaSettings = ["unknown", "residential", "commercial", "rural"] as const;
+export type AreaSetting = (typeof areaSettings)[number];
+
+export function marketPlan(business: Business, goal: Goal, setting: AreaSetting) {
+  const category = goal === "location" ? "transport" : business === "farm" ? "produce"
+    : goal === "supplies" ? "retail"
+    : business === "food" || business === "service" || business === "retail" ? business : null;
+  return {
+    category,
+    checks: [
+      business === "farm" && goal === "supplies" ? "local.action.farmSupplies" : "local.action." + goal,
+      "local.check." + business,
+      setting === "unknown" ? "local.fieldCheck" : "local.areaCheck." + setting,
+    ],
+  };
+}
+
+export function parsePublicMapLink(text: string) {
+  try {
+    const url = new URL(text.trim());
+    if (url.origin !== "https://www.openstreetmap.org" && url.origin !== "https://openstreetmap.org") return null;
+    if (url.username || url.password) return null;
+    const hasMarker = url.searchParams.has("mlat") || url.searchParams.has("mlon");
+    const marker = url.hash.match(/^#map=\d+\/([^/]+)\/([^/]+)$/);
+    const lat = hasMarker ? url.searchParams.get("mlat") : marker?.[1];
+    const lon = hasMarker ? url.searchParams.get("mlon") : marker?.[2];
+    if (!lat?.trim() || !lon?.trim()) return null;
+    return osmLinks(Number(lat), Number(lon), 1000);
+  } catch {
+    return null;
+  }
+}
+
+export type Place = { name: string; distance_m: number; source_url: string };
+export type Nearby = { places: Place[]; limited: boolean; fetched_at: string };
+
+export function parseNearby(value: unknown): Nearby | null {
+  if (!value || typeof value !== "object") return null;
+  const body = value as Record<string, unknown>;
+  if (!Array.isArray(body.places) || body.places.length > 25 || typeof body.limited !== "boolean"
+    || typeof body.fetched_at !== "string" || !Number.isFinite(Date.parse(body.fetched_at))) return null;
+  const places: Place[] = [];
+  for (const row of body.places) {
+    if (!row || typeof row.name !== "string" || !row.name.trim() || row.name.length > 150
+      || !Number.isInteger(row.distance_m) || row.distance_m < 0 || row.distance_m > 2000
+      || typeof row.source_url !== "string"
+      || !/^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/[1-9]\d*$/.test(row.source_url)) return null;
+    places.push({ name: row.name, distance_m: row.distance_m, source_url: row.source_url });
+  }
+  return { places, limited: body.limited, fetched_at: body.fetched_at };
+}

@@ -828,6 +828,13 @@ const EN: Record<string, string> = {
   "local.check.service": "Ask customers about turnaround time and pickup or delivery options for the service.",
   "local.check.farm": "Visit a mandi or collection point to confirm buyer terms and transport costs; use the market-price tool to check published prices.",
   "local.check.other": "Write down one local alternative and one reason a customer might choose you.",
+  "local.linkLabel": "OpenStreetMap share link (optional)",
+  "local.useLink": "Use this public pin",
+  "local.badLink": "Paste a full OpenStreetMap link with a pin or map coordinates.",
+  "local.invalidPoint": "Enter a latitude from −85 to 85 and a longitude from −180 to 180.",
+  "local.mapOnly": "Nearby listings are not available right now. The map and checklist still work.",
+  "local.retrieved": "Map sample retrieved on {date}; individual listings may be out of date.",
+  "local.action.farmSupplies": "Compare written quotes from two agricultural input suppliers or a cooperative. Check pack size, delivery cost and credit terms.",
 };
 
 const HI: Record<string, string> = {
@@ -1588,6 +1595,13 @@ const HI: Record<string, string> = {
   "local.check.service": "ग्राहकों से पूछें कि काम कितनी जल्दी चाहिए और पिकअप या डिलीवरी की ज़रूरत है या नहीं।",
   "local.check.farm": "मंडी या संग्रह केंद्र जाकर खरीदार की शर्तें और ढुलाई का खर्च पूछें। प्रकाशित भाव के लिए बाज़ार-भाव टूल देखें।",
   "local.check.other": "इलाके में एक विकल्प और वह एक वजह लिखें जिसके लिए ग्राहक आपको चुन सकता है।",
+  "local.linkLabel": "OpenStreetMap का शेयर लिंक (वैकल्पिक)",
+  "local.useLink": "इस सार्वजनिक पिन को चुनें",
+  "local.badLink": "पिन या निर्देशांक वाला पूरा OpenStreetMap लिंक डालें।",
+  "local.invalidPoint": "अक्षांश −85 से 85 और देशांतर −180 से 180 के बीच डालें।",
+  "local.mapOnly": "अभी पास की जगहों की सूची उपलब्ध नहीं है। नक्शा और जाँच सूची इस्तेमाल कर सकते हैं।",
+  "local.retrieved": "नक्शे का नमूना {date} को लिया गया। जगहों की जानकारी पुरानी हो सकती है।",
+  "local.action.farmSupplies": "खेती के सामान के दो विक्रेताओं या सहकारी संस्था से लिखित भाव लें। पैक का आकार, ढुलाई और उधार की शर्तें मिलाएँ।",
 };
 
 const DICTIONARIES: Partial<Record<Locale, Record<string, string>>> = { en: EN, hi: HI };

@@ -4,13 +4,10 @@ import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import { matchArea, inferBusiness, areas, osmLinks, type Business, type Goal } from "@/lib/localMarket";
+import { matchArea, inferBusiness, areas, areaSettings, osmLinks, marketPlan, parseNearby, parsePublicMapLink, type AreaSetting, type Business, type Goal, type Nearby } from "@/lib/localMarket";
 
-type Place = { name: string; distance_m: number; source_url: string };
-type Nearby = { places: Place[]; limited: boolean };
 const businesses = ["food", "retail", "service", "farm", "other"] as const;
 const goals = ["customers", "location", "supplies"] as const;
-const settings = ["unknown", "residential", "commercial", "rural"] as const;
 const radiusOptions = [500, 1000, 2000];
 const field = "mt-1 w-full rounded-lg border border-[var(--border-bright)] bg-[var(--bg-surface)] p-2.5";
 const control = "inline-flex items-center rounded-lg border border-[var(--accent)] px-3 py-2 text-sm text-[var(--text-primary)] disabled:opacity-50";
@@ -20,13 +17,15 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
   const suggested = matchArea(profile.location);
   const [selected, setSelected] = useState<string | null>(null);
   const [businessChoice, setBusiness] = useState<Business | null>(null);
-  const [setting, setSetting] = useState<(typeof settings)[number]>("unknown");
+  const [setting, setSetting] = useState<AreaSetting>("unknown");
   const [goal, setGoal] = useState<Goal>("customers");
   const [areaName, setAreaName] = useState("");
   const [lat, setLat] = useState("");
   const [lon, setLon] = useState("");
+  const [mapLink, setMapLink] = useState("");
+  const [badLink, setBadLink] = useState(false);
   const [radius, setRadius] = useState(1000);
-  const [enabled, setEnabled] = useState(false);
+  const [provider, setProvider] = useState<"checking" | "enabled" | "unavailable">("checking");
   const [map, setMap] = useState("");
   const [result, setResult] = useState<{ key: string; data?: Nearby } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,22 +36,24 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
   const y = area?.lon ?? (lon.trim() ? Number(lon) : NaN);
   const links = areaId ? osmLinks(x, y, radius) : null;
   const label = area?.label ?? (areaName.trim() || (areaId ? t("local.custom") : ""));
-  const category = goal === "location" ? "transport" : business === "farm" ? "produce"
-    : goal === "supplies" ? "retail" : business === "food" || business === "service" ? business : "retail";
-  const key = JSON.stringify([links?.lat, links?.lon, category, radius]);
+  const { category, checks } = marketPlan(business, goal, setting);
+  const key = JSON.stringify([links?.lat, links?.lon, category, radius, goal]);
   const nearby = result?.key === key ? result : null;
 
   useEffect(() => {
     const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let active = true;
     fetch(API_BASE + "/api/local-market/status", { signal: controller.signal })
       .then(r => r.ok ? r.json() : null)
-      .then(r => { if (r?.nearby_enabled) setEnabled(true); })
-      .catch(() => {});
-    return () => controller.abort();
+      .then(r => { if (active) setProvider(r?.nearby_enabled === true ? "enabled" : "unavailable"); })
+      .catch(() => { if (active) setProvider("unavailable"); })
+      .finally(() => clearTimeout(timer));
+    return () => { active = false; clearTimeout(timer); controller.abort(); };
   }, []);
 
   async function lookup() {
-    if (!links || busy) return;
+    if (!links || !category || busy || provider !== "enabled") return;
     setBusy(true);
     setResult(null);
     try {
@@ -62,11 +63,23 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
         signal: AbortSignal.timeout(12_000),
       });
       if (!r.ok) throw new Error("nearby unavailable");
-      setResult({ key, data: await r.json() });
+      const data = parseNearby(await r.json());
+      if (!data) throw new Error("invalid nearby response");
+      setResult({ key, data });
     } catch {
       setResult({ key });
     } finally {
       setBusy(false);
+    }
+  }
+
+  function useMapLink() {
+    const location = parsePublicMapLink(mapLink);
+    setBadLink(!location);
+    if (location) {
+      setLat(String(location.lat));
+      setLon(String(location.lon));
+      setMapLink("");
     }
   }
 
@@ -96,8 +109,8 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
           </select>
         </label>
         <label>{t("local.setting")}
-          <select className={field} value={setting} onChange={e => setSetting(e.target.value as (typeof settings)[number])}>
-            {settings.map(s => <option key={s} value={s}>{t("local.setting." + s)}</option>)}
+          <select className={field} value={setting} onChange={e => setSetting(e.target.value as AreaSetting)}>
+            {areaSettings.map(s => <option key={s} value={s}>{t("local.setting." + s)}</option>)}
           </select>
         </label>
         <label>{t("local.radius")}
@@ -118,13 +131,20 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
           <input className={field} type="number" step="any" min={-180} max={180} value={lon} onChange={e => setLon(e.target.value)} />
         </label>
         <p className="text-xs sm:col-span-2">{t("local.coords")}</p>
+        <label className="sm:col-span-2">{t("local.linkLabel")}
+          <input className={field} type="url" maxLength={400} value={mapLink}
+            onChange={e => { setMapLink(e.target.value); setBadLink(false); }} />
+        </label>
+        <div className="sm:col-span-2">
+          <button type="button" className={control} disabled={!mapLink.trim()} onClick={useMapLink}>{t("local.useLink")}</button>
+          {badLink && <p role="alert" className="mt-2 text-xs">{t("local.badLink")}</p>}
+          {Boolean(lat || lon) && !links && <p className="mt-2 text-xs">{t("local.invalidPoint")}</p>}
+        </div>
       </div>}
       {label && <div className="mt-5 rounded-xl bg-[var(--bg-surface)] p-4">
         <h3 className="font-semibold">{t("local.plan", { area: label })}</h3>
         <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm">
-          <li>{t("local.action." + goal)}</li>
-          <li>{t("local.check." + business)}</li>
-          <li>{t(setting === "unknown" ? "local.fieldCheck" : "local.areaCheck." + setting)}</li>
+          {checks.map(check => <li key={check}>{t(check)}</li>)}
         </ol>
       </div>}
       {links && <>
@@ -132,10 +152,11 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" className={control} onClick={() => setMap(links.embed)}>{t("local.showMap")}</button>
           <a className={control} href={links.full} target="_blank" rel="noopener noreferrer">{t("local.openMap")}</a>
-          {enabled && <button type="button" className={control} disabled={busy} onClick={lookup}>
+          {provider === "enabled" && category && <button type="button" className={control} disabled={busy} onClick={lookup}>
             {t(busy ? "local.loading" : "local.nearby")} · {t("local.category." + category)}
           </button>}
         </div>
+        {provider === "unavailable" && <p className="mt-2 text-xs">{t("local.mapOnly")}</p>}
         {map === links.embed && <iframe title={t("local.title")} src={map} referrerPolicy="strict-origin-when-cross-origin"
           className="mt-3 h-[300px] w-full rounded-lg border border-[var(--border)]" />}
       </>}
@@ -144,6 +165,7 @@ export default function LocalMarket({ profile }: { profile: Record<string, strin
           !nearby.data.places.length ? <p>{t("local.empty")}</p> : <>
             <p>{t("local.results")}{nearby.data.limited ? " " + t("local.limited") : ""}</p>
             <p className="mt-1">{t("local.useResults." + goal)}</p>
+            <p className="mt-1 text-xs">{t("local.retrieved", { date: new Date(nearby.data.fetched_at).toLocaleDateString() })}</p>
             <ul className="mt-1 list-disc pl-5">
               {nearby.data.places.map(p => <li key={p.source_url}>
                 <a className="underline" href={p.source_url} target="_blank" rel="noopener noreferrer">{p.name}</a>{" "}

@@ -76,7 +76,10 @@ def _register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError):
-        logger.warning("[API] 422 %s: %s", request.url.path, exc.errors())
+        if request.url.path == "/api/local-market/nearby":
+            logger.warning("[API] 422 %s", request.url.path)
+        else:
+            logger.warning("[API] 422 %s: %s", request.url.path, exc.errors())
         return JSONResponse(
             status_code=422,
             content={"detail": "Some input was not valid. Please check and try again."},

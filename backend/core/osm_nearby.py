@@ -1,15 +1,38 @@
 """Bounded, read-only OpenStreetMap neighborhood lookup via a configured Overpass provider."""
 
 import asyncio
+import logging
 import math
 import os
 import time
 from collections import OrderedDict
+from datetime import datetime, timezone
+from urllib.parse import urlsplit
 
 import httpx
 
 ATTRIBUTION = "© OpenStreetMap contributors"
 COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
+logger = logging.getLogger(__name__)
+# Do not silently turn the public community instance into an app backend.
+_PUBLIC_OVERPASS = frozenset({"overpass-api.de", "www.overpass-api.de", "overpass.kumi.systems",
+                             "overpass.openstreetmap.fr", "overpass.osm.ch", "overpass.private.coffee"})
+
+
+def configured_endpoint() -> str:
+    endpoint = os.getenv("OSM_OVERPASS_URL", "").strip()
+    try:
+        url = urlsplit(endpoint)
+        if url.username or url.password or url.fragment or url.query or url.hostname in _PUBLIC_OVERPASS:
+            return ""
+        if url.scheme == "https" and url.hostname:
+            return endpoint
+        if (os.getenv("OSM_OVERPASS_ALLOW_LOCAL_TEST") == "1"
+            and url.scheme == "http" and url.hostname in {"127.0.0.1", "::1", "localhost"}):
+            return endpoint
+    except ValueError:
+        pass
+    return ""
 CATEGORIES = {
     "food": ('amenity', 'restaurant|cafe|fast_food'),
     "retail": ('shop', 'supermarket|convenience|clothes|general'),
@@ -33,7 +56,7 @@ class NearbyPlaces:
         self._last_call = float("-inf")
 
     async def lookup(self, lat: float, lon: float, category: str, radius: int) -> dict:
-        endpoint = os.getenv("OSM_OVERPASS_URL", "").strip()
+        endpoint = configured_endpoint()
         if not endpoint:
             raise MapUnavailable
         lat, lon = round(lat, 3), round(lon, 3)
@@ -59,9 +82,12 @@ class NearbyPlaces:
                 if not isinstance(rows, list) or payload.get("remark"):
                     raise ValueError("incomplete response")
             except (httpx.HTTPError, httpx.InvalidURL, TimeoutError, ImportError, TypeError, KeyError, ValueError) as exc:
+                # Log only the error class, never the map point, provider URL or returned data.
+                logger.info("osm_lookup_unavailable type=%s", type(exc).__name__)
                 raise MapUnavailable from exc
 
             places = []
+            seen = set()
             for row in rows[:_MAX_PLACES + 1]:
                 if not isinstance(row, dict):
                     continue
@@ -81,17 +107,22 @@ class NearbyPlaces:
                     or not (-90 <= y <= 90 and -180 <= x <= 180)
                 ):
                     continue
+                distance = round(_distance(lat, lon, y, x))
+                if distance > radius or (kind, oid) in seen:
+                    continue
+                seen.add((kind, oid))
                 places.append({
                     "name": name.strip()[:150],
                     "latitude": y,
                     "longitude": x,
-                    "distance_m": round(_distance(lat, lon, y, x)),
+                    "distance_m": distance,
                     "source_url": f"https://www.openstreetmap.org/{kind}/{oid}",
                 })
             places.sort(key=lambda place: place["distance_m"])
             result = {
                 "places": places[:_MAX_PLACES],
                 "limited": len(rows) > _MAX_PLACES,
+                "fetched_at": datetime.now(timezone.utc).isoformat(),
                 "attribution": ATTRIBUTION,
                 "copyright_url": COPYRIGHT_URL,
             }

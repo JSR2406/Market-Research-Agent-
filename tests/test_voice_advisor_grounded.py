@@ -44,7 +44,7 @@ def test_voice_openrouter_uses_only_pinned_free_candidate():
         reply = asyncio.run(llm_client.call_llm([{"role":"user","content":"synthetic test"}], max_tokens=220, agent_hint="voice_chat"))
         assert reply == "Model reply"
         assert provider.await_count == 1
-        assert provider.call_args.args[3] == "google/gemma-4-26b-a4b-it:free"
+        assert provider.call_args.args[3] == "z-ai/glm-5.3:free"
 
 
 def test_voice_route_503_without_fake_reply_or_history():
@@ -68,3 +68,25 @@ def test_sarvam_voice_path_is_explicit_opt_in(monkeypatch):
     with patch.object(llm_client, "LLM_PROVIDER_PRIORITY", []):
         with pytest.raises(ValueError):
             asyncio.run(llm_client.call_llm([{"role":"user","content":"synthetic"}], max_tokens=220, agent_hint="voice_chat"))
+
+
+def test_pinned_openrouter_request_enforces_endpoint_and_privacy():
+    import httpx
+    import json
+
+    def handler(request):
+        payload = json.loads(request.content)
+        assert payload["model"] == "z-ai/glm-5.3:free"
+        assert payload["provider"]["only"] == ["decart/fp4"]
+        assert payload["provider"]["max_price"] == {"prompt": 0, "completion": 0, "request": 0}
+        assert payload["provider"]["zdr"] is True
+        assert payload["provider"]["data_collection"] == "deny"
+        assert payload["provider"]["allow_fallbacks"] is False
+        assert payload["reasoning"] == {"effort": "low", "exclude": True}
+        assert payload["max_tokens"] == 220
+        return httpx.Response(200, json={"choices":[{"message":{"content":"Real model response"}}]})
+
+    original = httpx.AsyncClient
+    with patch.object(llm_client.httpx, "AsyncClient", side_effect=lambda **kwargs: original(transport=httpx.MockTransport(handler), **kwargs)):
+        reply = asyncio.run(llm_client._call_openrouter([{"role":"user","content":"synthetic test"}], 0.6, 220, "z-ai/glm-5.3:free", "dummy"))
+        assert reply == "Real model response"

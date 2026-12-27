@@ -125,7 +125,7 @@ export default function ChatPanel({
         const res = await fetch(`${API_BASE}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake, voice: !!signal, voice_language: voiceLanguage ?? sarvamLanguage(locale) }),
+          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake, voice: !!signal || !!voiceLanguage, voice_language: voiceLanguage ?? sarvamLanguage(locale) }),
           signal,
         });
         if (!res.ok) throw new Error("chat request failed");
@@ -175,7 +175,7 @@ export default function ChatPanel({
       onInterim: (text) => setInput(text),
       onResult: (text) => {
         setInput("");
-        void send(text);
+        void send(text, undefined, sarvamLanguage(locale));
       },
       onError: (code) => {
         const blocked = code === "not-allowed" || code === "service-not-allowed";

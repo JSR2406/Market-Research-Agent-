@@ -281,10 +281,12 @@ async def _call_openrouter(
             "max_tokens": max_tokens,
         }
 
-        if model == "google/gemma-4-26b-a4b-it:free":
+        if model == "z-ai/glm-5.3:free":
             # Require zero-priced, non-collecting, zero-data-retention endpoints;
             # fail closed if none satisfy the account policy and provider rules.
+            payload["reasoning"] = {"effort": "low", "exclude": True}
             payload["provider"] = {
+                "only": ["decart/fp4"],
                 "data_collection": "deny",
                 "zdr": True,
                 "max_price": {"prompt": 0, "completion": 0, "request": 0},
@@ -419,7 +421,7 @@ async def call_llm(
                 if agent_hint == "voice_chat":
                     # Pinned official zero-token-price model. Never fall through to paid
                     # OpenRouter candidates for the voice-advisor request.
-                    openrouter_models = ["google/gemma-4-26b-a4b-it:free"]
+                    openrouter_models = ["z-ai/glm-5.3:free"]
                 else:
                     openrouter_models = [] if agent_models is None else list(agent_models)
                     for m in [MODEL] + list(FALLBACK_MODELS):

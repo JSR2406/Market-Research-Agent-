@@ -14,7 +14,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from backend.agents.chat import chat_agent
+from backend.agents.chat import chat_agent, VoiceAdvisorUnavailable
 from backend.api.schemas import (
     ChatDeleteResponse,
     ChatHistoryResponse,
@@ -102,8 +102,12 @@ async def chat(body: ChatRequest):
             facts_context=facts_context,
             **({"voice": body.voice, "voice_language": body.voice_language} if body.voice or body.voice_language else {}),
         )
+    except VoiceAdvisorUnavailable:
+        raise HTTPException(status_code=503, detail="Voice advisor unavailable; please retry later.")
     except Exception as e:
         logger.error(f"[Chat] chat_agent raised unexpectedly: {e}")
+        if body.voice:
+            raise HTTPException(status_code=503, detail="Voice advisor unavailable; please retry later.")
         reply = "I hit an unexpected error. Please try your question again."
 
     if session_id:

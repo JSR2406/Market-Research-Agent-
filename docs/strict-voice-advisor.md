@@ -1,0 +1,15 @@
+# Voice advisor: strict model / public document path
+
+The public voice advisor now calls the shared multi-provider LLM client directly with a bounded 220-token output budget. It never enters the legacy text chat heuristic chain. If a genuine reply is unavailable, English queries may receive strictly matched, verbatim public-source excerpts, explicitly labeled as retrieved evidence. If nothing relevant is retrieved, the API returns 503, sends no pseudo-answer to speech synthesis and stores no assistant advice.
+
+The new versioned corpus `backend/data/voice_evidence.json` has three small official public records, with editorial search terms and separately stored quotations and source URLs. Add new public official material only after confirming provenance, jurisdiction, relevance and exact quotation. It is deliberately not a broad knowledge base. The existing private document evidence endpoint supports TXT, PDF, DOCX and XLSX uploads behind a workspace bearer token; never connect an unauthenticated advisor to the private tenant. The public corpus uses a separate in-memory SQLite index.
+
+## Provider recovery
+- Existing configured local/Hugging Face provider order remains; voice OpenRouter candidate is pinned to `google/gemma-4-26b-a4b-it:free`, with zero token/request price, no data collection, ZDR and no provider fallback. If no provider matches, it abstains; do not loosen privacy or select a paid model just to produce an answer. Verify current model policy and limits before deployment. [Model](https://openrouter.ai/google/gemma-4-26b-a4b-it:free) · [Provider routing](https://openrouter.ai/docs/guides/routing/provider-selection).
+- Optional `SAARTHI_ENABLE_SARVAM_VOICE_LLM=1` opts in to `sarvam-105b-conversations` via the existing Sarvam key and credit account. Off by default. Confirm actual remaining credits and approval to use them first. One bounded request, 20-second timeout, no top-up or automatic retry. [Sarvam Token Factory](https://docs.sarvam.ai/api/token-factory). The December 2026 introductory rates may change. A working speech key alone does not verify LLM service or budget.
+- Do not change credential values, enable paid resources, or send private workspace documents to external model providers.
+
+## Release checks
+Run `pytest -q tests/test_voice_advisor_grounded.py tests/test_voice_chat_budget.py tests/test_sarvam_voice.py` in a clean checkout with requirements installed and no credentials. Also run the full suite and frontend lint/typecheck/build. The tests mock provider calls and verify the actual SQLite retrieval with fixed public records; they do not establish a real provider response.
+
+Stage the same frontend/backend revision. Verify a real synthetic expense question, one no-matching-topic failure while models are unavailable, one working model response with configured permitted provider, and one actual TTS/STT roundtrip. Keep locale, permission, playback, and correction tests separate. Preserve rollback and do not mark production healthy until checked.

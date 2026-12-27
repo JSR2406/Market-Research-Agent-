@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rbi-financial-diary",
+    "title": "RBI financial literacy materials: Financial Diary",
+    "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=7844",
+    "keywords": "shop business bookkeeping record track income expenses daily financial planning",
+    "quote": "keep a record of their income and expenses leading to better financial planning and understanding of how they spend."
+  },
+  {
+    "id": "msme-cashflow-calculator",
+    "title": "Ministry of MSME Udyami Bharat Cash Flow Calculator",
+    "url": "https://ubp.msme.gov.in/calculator/set/cashflow",
+    "keywords": "shop business cashflow cash flow track expense expenses income monthly annual calculator operating",
+    "quote": "Calculate your estimated total annual or monthly cash flow by entering your current income and expenses."
+  },
+  {
+    "id": "rbi-entrepreneur-profit",
+    "title": "RBI Financial Literacy for Entrepreneurs, Message 4, page 6",
+    "url": "https://www.rbi.org.in/FinancialEducation/content/02ENTREPRENUER20042018.pdf#page=6",
+    "keywords": "shop business profit calculate selling price operating expenses cost goods sold",
+    "quote": "Profit = Selling Price – Cost of Goods Sold – Operating Expenses"
+  }
+]

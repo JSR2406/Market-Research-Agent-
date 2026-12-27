@@ -125,7 +125,7 @@ export default function ChatPanel({
         const res = await fetch(`${API_BASE}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake, voice: !!signal, voice_language: voiceLanguage ?? sarvamLanguage(locale) }),
+          body: JSON.stringify({ message: text, session_id: sessionId, topic, lang, intake, voice: !!signal || !!voiceLanguage, voice_language: voiceLanguage ?? sarvamLanguage(locale) }),
           signal,
         });
         if (!res.ok) throw new Error("chat request failed");
@@ -175,7 +175,7 @@ export default function ChatPanel({
       onInterim: (text) => setInput(text),
       onResult: (text) => {
         setInput("");
-        void send(text);
+        void send(text, undefined, sarvamLanguage(locale));
       },
       onError: (code) => {
         const blocked = code === "not-allowed" || code === "service-not-allowed";
@@ -390,7 +390,19 @@ export default function ChatPanel({
                     m.role === "assistant" ? "1px solid rgba(255,255,255,0.08)" : "none",
                 }}
               >
-                {m.content}
+                {m.role === "assistant" && m.content.startsWith("The language model is unavailable. Retrieved public source excerpts only, not a generated recommendation:")
+                  ? m.content.split(/(\nSource: https:\/\/[^\s]+)/g).map((part, index) => {
+                      if (!part.startsWith("\nSource: https://")) return part;
+                      const href = part.slice("\nSource: ".length);
+                      try {
+                        const host = new URL(href).hostname;
+                        if (host === "rbi.org.in" || host === "www.rbi.org.in" || host === "ubp.msme.gov.in") {
+                          return <span key={index}>{"\nSource: "}<a href={href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "underline", color: "var(--accent)" }}>{href}</a></span>;
+                        }
+                      } catch { /* keep the source line as plain text */ }
+                      return part;
+                    })
+                  : m.content}
               </div>
             </motion.div>
           ))}

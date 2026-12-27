@@ -30,6 +30,7 @@ from backend.core.intake import (
 from backend.core.langchain_adapter import build_advisory_chain, run_prompt
 from backend.core.voice_languages import LANGUAGE_NAMES, REGIONAL_FALLBACK, contains_language_script
 from backend.core.sarvam_voice import get_key as sarvam_key, translate_text
+from backend.core.voice_advisor_llm import run_voice_prompt, VoiceAdvisorUnavailable
 
 logger = logging.getLogger(__name__)
 
@@ -264,19 +265,24 @@ async def chat_agent(
     user_parts.append(f"user: {message}")
     user_input = "\n".join(user_parts)
 
+    if voice:
+        # The voice path never enters the legacy text advisory chain or its
+        # heuristic fallback. It either returns a real model response, cited
+        # public document excerpts, or raises a retryable unavailable error.
+        return await run_voice_prompt(system_prompt, user_input, message, effective, regional)
+
     # ── LCEL model chaining: system_prompt | GrameenChatModel | StrOutputParser ──
     chain = build_advisory_chain(
         system_prompt,
         agent_hint="chat",
         temperature=0.6,
-        max_tokens=220 if voice else 500,
+        max_tokens=500,
     )
     try:
         reply = await run_prompt(
             chain,
             user_input,
             agent_hint="chat",
-            **({"system_prompt": system_prompt, "max_tokens": 220} if voice else {}),
         )
         reply = (reply or "").strip()
         if reply:

@@ -58,9 +58,14 @@ HF_FALLBACK_MODELS: list[str] = [
 # ──────────────────────────────────────────────────────────────────────────────
 # Options: "openrouter", "ollama", "huggingface"
 # Default: try local Ollama first (free, no limits), then Hugging Face, then OpenRouter
+SAATHI_LOCAL_LLM_ONLY: bool = os.getenv("SAATHI_LOCAL_LLM_ONLY", "false").strip().lower() in ("1", "true", "yes")
+# Strict text mode cannot require or route to a cloud API key.
 LLM_PROVIDER_PRIORITY: list[str] = [
     p.strip() for p in os.getenv("LLM_PROVIDER_PRIORITY", "ollama,huggingface,openrouter").split(",") if p.strip()
 ]
+if SAATHI_LOCAL_LLM_ONLY:
+    LLM_PROVIDER_PRIORITY = ["ollama"]
+    OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 
 # ---------------------------------------------------------------------------
 # Per-agent default token budgets

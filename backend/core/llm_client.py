@@ -322,7 +322,7 @@ async def _call_openrouter(
 
 # Strict local text profile: no cloud fallback, no shared prompt cache, no proxy.
 # Requires a separately configured Ollama server in local-only mode.
-_LOCAL_TEXT_MODELS = frozenset({"llama3.2:3b", "qwen2.5:3b"})
+_LOCAL_TEXT_MODELS = frozenset({"qwen2.5:1.5b", "qwen2.5:7b"})
 _LOCAL_TEXT_CHAR_LIMIT = 12_000
 _LOCAL_TEXT_OUTPUT_CAP = 600
 _LOCAL_TEXT_TIMEOUT = 30.0

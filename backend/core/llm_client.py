@@ -49,6 +49,7 @@ from backend.core.config import (
     LLM_PROVIDER_PRIORITY,
     AGENT_TOKEN_BUDGETS,
     AGENT_OPENROUTER_MODELS,
+    SAATHI_LOCAL_LLM_ONLY,
 )
 
 logger = logging.getLogger(__name__)
@@ -319,6 +320,59 @@ async def _call_openrouter(
 # Main entry point
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Strict local text profile: no cloud fallback, no shared prompt cache, no proxy.
+# Requires a separately configured Ollama server in local-only mode.
+_LOCAL_TEXT_MODELS = frozenset({"qwen2.5:1.5b", "qwen2.5:7b"})
+_LOCAL_TEXT_CHAR_LIMIT = 12_000
+_LOCAL_TEXT_OUTPUT_CAP = 600
+_LOCAL_TEXT_TIMEOUT = 30.0
+
+
+async def _call_strict_local_text(messages, temperature, max_tokens):
+    if OLLAMA_BASE_URL.rstrip("/") != "http://127.0.0.1:11434":
+        raise ValueError("Strict local text requires loopback Ollama at 127.0.0.1:11434")
+    if OLLAMA_MODEL not in _LOCAL_TEXT_MODELS:
+        raise ValueError("Strict local text requires an explicitly allowlisted local model")
+    if sum(len(m.get("content", "")) for m in messages) > _LOCAL_TEXT_CHAR_LIMIT:
+        raise ValueError("Strict local text input limit exceeded; shorten the source context")
+    if max_tokens < 1:
+        raise ValueError("Invalid output token budget")
+
+    async def request():
+        async with httpx.AsyncClient(
+            timeout=_LOCAL_TEXT_TIMEOUT, trust_env=False, follow_redirects=False
+        ) as client:
+            response = await client.post(
+                "http://127.0.0.1:11434/api/chat",
+                json={
+                    "model": OLLAMA_MODEL,
+                    "messages": messages,
+                    "stream": False,
+                    "options": {
+                        "temperature": temperature,
+                        "num_predict": min(max_tokens, _LOCAL_TEXT_OUTPUT_CAP),
+                    },
+                },
+            )
+            response.raise_for_status()
+            content = response.json().get("message", {}).get("content")
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("Empty local response")
+            return content
+
+    try:
+        # A hard wall-clock deadline, even when a server sends partial responses.
+        content = await asyncio.wait_for(request(), timeout=_LOCAL_TEXT_TIMEOUT)
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, AttributeError) as exc:
+        # Callers already handle ValueError with deterministic heuristics.
+        # Avoid recording user content or raw provider errors in logs.
+        raise ValueError("Strict local model unavailable; use existing offline heuristics") from exc
+    SESSION_TOKEN_USAGE["input"] += _approx_tokens(" ".join(m.get("content", "") for m in messages))
+    SESSION_TOKEN_USAGE["output"] += _approx_tokens(content)
+    SESSION_TOKEN_USAGE["total"] = SESSION_TOKEN_USAGE["input"] + SESSION_TOKEN_USAGE["output"]
+    return content
+
+
 async def call_llm(
     messages: List[Dict[str, str]],
     temperature: float = 0.7,
@@ -341,6 +395,9 @@ async def call_llm(
     # Apply agent budget only when caller left max_tokens at its sentinel default
     if agent_hint and max_tokens == 500:
         max_tokens = AGENT_TOKEN_BUDGETS.get(agent_hint, AGENT_TOKEN_BUDGETS["default"])
+
+    if SAATHI_LOCAL_LLM_ONLY:
+        return await _call_strict_local_text(messages, temperature, max_tokens)
 
     # Cloud providers get a hard ceiling to protect free-tier quotas.
     # Local providers (Ollama) keep the caller's budget — no arbitrary cap.

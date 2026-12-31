@@ -66,6 +66,7 @@ LLM_PROVIDER_PRIORITY: list[str] = [
 if SAATHI_LOCAL_LLM_ONLY:
     LLM_PROVIDER_PRIORITY = ["ollama"]
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+    OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:1.5b")
 
 # ---------------------------------------------------------------------------
 # Per-agent default token budgets

@@ -12,7 +12,7 @@ class LocalOnlyTextTests(unittest.IsolatedAsyncioTestCase):
             llm_client,
             SAATHI_LOCAL_LLM_ONLY=True,
             OLLAMA_BASE_URL="http://127.0.0.1:11434",
-            OLLAMA_MODEL="llama3.2:3b",
+            OLLAMA_MODEL="qwen2.5:1.5b",
             LLM_PROVIDER_PRIORITY=["openrouter", "huggingface"],
             OPENROUTER_API_KEY="fixture-not-a-credential",
             HF_API_TOKEN="fixture-not-a-credential",
@@ -66,7 +66,7 @@ class LocalOnlyTextTests(unittest.IsolatedAsyncioTestCase):
         self._assert_no_cloud()
 
     async def test_remote_endpoint_and_cloud_tag_rejected_before_io(self):
-        for setting in ({"OLLAMA_BASE_URL": "https://example.invalid"}, {"OLLAMA_MODEL": "qwen3:cloud"}):
+        for setting in ({"OLLAMA_BASE_URL": "https://example.invalid"}, {"OLLAMA_MODEL": "qwen3:cloud"}, {"OLLAMA_MODEL": "qwen2.5:3b"}):
             with patch.multiple(llm_client, **setting), patch.object(llm_client.httpx, "AsyncClient") as create:
                 with self.assertRaises(ValueError):
                     await llm_client.call_llm(self.messages)

@@ -31,6 +31,7 @@ from backend.api.whatsapp import router as whatsapp_router
 from backend.core.memory import cleanup_old_sessions
 from backend.core.analytics import cleanup_analytics
 from backend.core.rate_limit import check_rate_limit
+from backend.core.reviewer_gate import ReviewerPrivateGate
 
 logging.basicConfig(
     level=logging.INFO,
@@ -179,3 +180,7 @@ async def health():
 
 from backend.api.evidence import router as evidence_router
 app.include_router(evidence_router)
+
+# Outermost ASGI middleware includes WebSockets and all API/feature routes.
+# Private mode requires a reverse proxy to inject a secret after authentication.
+app.add_middleware(ReviewerPrivateGate)

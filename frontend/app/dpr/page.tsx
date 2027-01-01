@@ -67,7 +67,7 @@ function rupees(value: string): number | undefined {
 
 export default function DprPage() {
   const { t, locale } = useI18n();
-  const { intake, ready, ensureSessionId } = useSession();
+  const { intake, ready, sessionError, ensureSessionId } = useSession();
 
   const [options, setOptions] = useState<Option[]>([]);
   const [schemeId, setSchemeId] = useState("");
@@ -159,6 +159,7 @@ export default function DprPage() {
   return (
     <>
       <SiteHeader />
+      {sessionError && <p role="alert" style={{ color: 'var(--error)', padding: '12px' }}>{sessionError}</p>}
       <main style={{ maxWidth: "900px", marginInline: "auto", padding: "0 clamp(12px, 4vw, 20px) 60px" }}>
         <div style={{ padding: "28px 0 8px" }}>
           <h1

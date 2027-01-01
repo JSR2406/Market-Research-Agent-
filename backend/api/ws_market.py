@@ -17,7 +17,8 @@ Hardening notes (P0):
 import asyncio
 import logging
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, HTTPException
+from backend.core.session_capability import COOKIE_NAME, enabled, verified_session, authorize
 
 from backend.core.config import ALLOWED_ORIGINS, GATES_ENABLED
 from backend.core.gates import (
@@ -112,6 +113,16 @@ async def market_research_websocket(websocket: WebSocket):
         await websocket.close(code=1008)
         return
 
+    capability = websocket.cookies.get(COOKIE_NAME)
+    if enabled():
+        try:
+            if not verified_session(capability):
+                await websocket.close(code=1008)
+                return
+        except HTTPException:
+            await websocket.close(code=1008)
+            return
+
     await websocket.accept()
     ws = SafeWebSocket(websocket)
 
@@ -139,6 +150,14 @@ async def market_research_websocket(websocket: WebSocket):
                 continue
 
             msg_type = msg.get("type")
+            try:
+                if msg_type in ("start", "gate_decision", "delete_session", "export_session"):
+                    authorize(_as_str(msg.get("session_id")), capability)
+                elif enabled() and not verified_session(capability):
+                    raise HTTPException(status_code=404)
+            except HTTPException:
+                await ws.send_json({"type": "error", "message": "Session access denied."})
+                continue
 
             if msg_type == "start":
                 topic = _as_str(msg.get("topic"))[:MAX_TOPIC_CHARS]

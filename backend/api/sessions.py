@@ -1,8 +1,9 @@
 """sessions.py — REST endpoints for session management and history."""
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
+from backend.core.session_capability import require_session_access
 from backend.api.schemas import (
     RunDetailResponse,
     RunsListResponse,
@@ -25,7 +26,7 @@ from backend.core.memory import (
 )
 
 logger = logging.getLogger(__name__)
-router = APIRouter(prefix="/api/sessions", tags=["sessions"])
+router = APIRouter(prefix="/api/sessions", tags=["sessions"], dependencies=[Depends(require_session_access)])
 
 
 @router.get("/{session_id}", response_model=SessionResponse)

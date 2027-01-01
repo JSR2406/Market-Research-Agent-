@@ -19,11 +19,12 @@ import time
 import uuid
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Response, Cookie
 
 from backend.api.schemas import DprJobResponse, DprRequest
 from backend.core.dpr import build_dpr, dpr_to_pdf
 from backend.core.memory import is_valid_session_id
+from backend.core.session_capability import COOKIE_NAME, authorize, enabled
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/dpr", tags=["dpr"])
@@ -51,9 +52,11 @@ def _clean_session_id(session_id: str) -> str:
 
 
 @router.post("", response_model=DprJobResponse)
-async def create_dpr(req: DprRequest):
+async def create_dpr(req: DprRequest, capability: str | None = Cookie(None, alias=COOKIE_NAME)):
     """Build the report now and return it with a job id for the PDF fetch."""
     session_id = _clean_session_id(req.session_id)
+    if enabled() or session_id:
+        authorize(session_id, capability)
     try:
         report = build_dpr(
             req.intake,
@@ -91,6 +94,7 @@ async def create_dpr(req: DprRequest):
     _evict()
     _JOBS[job_id] = {
         "created_at": time.time(),
+        "session_id": session_id,
         "report": report,
         "pdf": pdf_bytes,
         "pdf_language": "en",
@@ -109,16 +113,19 @@ async def create_dpr(req: DprRequest):
     )
 
 
-def _job_or_404(job_id: str) -> Dict[str, Any]:
+def _job_or_404(job_id: str, capability: str | None = None) -> Dict[str, Any]:
+    _evict()
     job = _JOBS.get(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="That report has expired. Please generate it again.")
+    if enabled() or job.get('session_id'):
+        authorize(job.get('session_id', ''), capability)
     return job
 
 
 @router.get("/{job_id}", response_model=DprJobResponse)
-async def get_dpr(job_id: str):
-    job = _job_or_404(job_id)
+async def get_dpr(job_id: str, capability: str | None = Cookie(None, alias=COOKIE_NAME)):
+    job = _job_or_404(job_id, capability)
     return DprJobResponse(
         job_id=job_id,
         status="done",
@@ -129,8 +136,8 @@ async def get_dpr(job_id: str):
 
 
 @router.get("/{job_id}/pdf")
-async def get_dpr_pdf(job_id: str):
-    job = _job_or_404(job_id)
+async def get_dpr_pdf(job_id: str, capability: str | None = Cookie(None, alias=COOKIE_NAME)):
+    job = _job_or_404(job_id, capability)
     filename = (job["report"].get("meta") or {}).get("scheme_id") or "business"
     return Response(
         content=job["pdf"],

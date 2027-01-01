@@ -11,7 +11,8 @@ surface an error to the user or disturb a research run.
 """
 import logging
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Cookie, HTTPException
+from backend.core.session_capability import COOKIE_NAME, authorize, enabled
 
 from backend.api.schemas import (
     AnalyticsBatchRequest,
@@ -25,13 +26,15 @@ router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 
 
 @router.post("/events", response_model=AnalyticsBatchResponse)
-async def record(payload: AnalyticsBatchRequest):
+async def record(payload: AnalyticsBatchRequest, capability: str | None = Cookie(None, alias=COOKIE_NAME)):
     """Store sanitised events. Unknown names are dropped, never stored.
 
     Returns 200 with ``accepted``/``rejected`` counts rather than a 4xx: the
     client sends these fire-and-forget, and a rejected event is a normal
     (expected) outcome, not an error the user should ever see.
     """
+    if enabled() or payload.session_id:
+        authorize(payload.session_id or '', capability)
     events = [event.model_dump() for event in payload.events]
     result = record_events(events, payload.session_id)
     return result
@@ -40,4 +43,6 @@ async def record(payload: AnalyticsBatchRequest):
 @router.get("/summary", response_model=AnalyticsSummaryResponse)
 async def summary(days: int = Query(default=7, ge=1, le=30)):
     """Aggregate event counts and the check-up → research funnel."""
+    if enabled():
+        raise HTTPException(status_code=404, detail='Analytics summary unavailable in private session mode.')
     return summarize(days)

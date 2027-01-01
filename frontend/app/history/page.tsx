@@ -11,7 +11,7 @@ import { useSession } from "@/lib/useSession";
 
 export default function HistoryPage() {
   const { t } = useI18n();
-  const { sessionId, ready, ensureSessionId } = useSession();
+  const { sessionId, ready, sessionError, ensureSessionId } = useSession();
 
   // The session id is the history namespace — create one on first visit so the
   // page always has a stable store to read from, exactly like /research.
@@ -22,6 +22,7 @@ export default function HistoryPage() {
   return (
     <>
       <SiteHeader />
+      {sessionError && <p role="alert" style={{ color: 'var(--error)', padding: '12px' }}>{sessionError}</p>}
       <main
         className="page-shell"
         style={{

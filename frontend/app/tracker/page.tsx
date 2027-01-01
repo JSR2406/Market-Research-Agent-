@@ -84,7 +84,7 @@ const STATE_COLOR: Record<string, string> = {
 
 export default function TrackerPage() {
   const { t, locale } = useI18n();
-  const { intake, ready, ensureSessionId } = useSession();
+  const { intake, ready, sessionError, ensureSessionId } = useSession();
 
   const [apps, setApps] = useState<Application[]>([]);
   const [alertCfg, setAlertCfg] = useState<AlertSettings>(EMPTY_ALERT);
@@ -356,6 +356,7 @@ export default function TrackerPage() {
   return (
     <>
       <SiteHeader />
+      {sessionError && <p role="alert" style={{ color: 'var(--error)', padding: '12px' }}>{sessionError}</p>}
       <main style={{ maxWidth: "calc(var(--content-max) + 240px)", marginInline: "auto", padding: "0 clamp(12px, 4vw, 20px) 60px" }}>
         <div style={{ padding: "28px 0 8px" }}>
           <h1 style={{ fontSize: "clamp(1.4rem, 3.2vw, 1.9rem)", fontWeight: 800, letterSpacing: "-0.02em", marginBottom: "8px", display: "flex", alignItems: "center", gap: "10px" }}>

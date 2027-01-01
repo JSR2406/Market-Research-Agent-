@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SESSION_CAPABILITY, getBrowserSession } from "@/lib/api";
 import { migrateIntake, type IntakeAnswers } from "@/lib/intake";
 
 /**
@@ -22,11 +23,12 @@ export function useSession() {
   const [sessionId, setSessionId] = useState("");
   const [intake, setIntake] = useState<IntakeAnswers>({});
   const [ready, setReady] = useState(false);
+  const [sessionError, setSessionError] = useState("");
 
   useEffect(() => {
     try {
       const existing = window.localStorage.getItem(SESSION_KEY);
-      if (existing) setSessionId(existing);
+      if (existing && !SESSION_CAPABILITY) setSessionId(existing);
 
       const savedProfile = window.localStorage.getItem(PROFILE_KEY);
       if (savedProfile) {
@@ -36,11 +38,15 @@ export function useSession() {
     } catch {
       // Private mode / corrupt data — the app still works, just without memory.
     }
-    setReady(true);
+    if (SESSION_CAPABILITY) {
+      getBrowserSession().then((id) => { setSessionId(id); setReady(true); })
+        .catch(() => setSessionError('Private session unavailable. Reload over the secure connection.'));
+    } else setReady(true);
   }, []);
 
   /** Return the current id, creating and persisting one the first time. */
   const ensureSessionId = useCallback((): string => {
+    if (SESSION_CAPABILITY) return sessionId;
     let id = sessionId;
     if (!id) {
       id = `s-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -63,5 +69,5 @@ export function useSession() {
     }
   }, []);
 
-  return { sessionId, ready, ensureSessionId, intake, updateIntake };
+  return { sessionId, ready, sessionError, ensureSessionId, intake, updateIntake };
 }

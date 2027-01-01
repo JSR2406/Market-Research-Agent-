@@ -4,8 +4,10 @@
 // split-brain where one component talked http:// and another https://.
 
 const DEFAULT_BASE = "http://localhost:8000";
+export const SESSION_CAPABILITY = process.env.NEXT_PUBLIC_SESSION_CAPABILITY === "true";
 
 function resolveBase(): string {
+  if (SESSION_CAPABILITY) return typeof window === 'undefined' ? '' : window.location.origin;
   const raw = (
     process.env.NEXT_PUBLIC_API_BASE ??
     process.env.NEXT_PUBLIC_BACKEND_URL ??
@@ -29,7 +31,7 @@ export const API_BASE = resolveBase();
 
 function resolveWs(): string {
   const fallback = `${API_BASE.replace(/^http/, "ws")}/ws/market`;
-  const raw = (process.env.NEXT_PUBLIC_WS_URL?.trim() || fallback).replace(
+  const raw = ((SESSION_CAPABILITY ? fallback : process.env.NEXT_PUBLIC_WS_URL?.trim()) || fallback).replace(
     /\/+$/,
     ""
   );
@@ -57,3 +59,21 @@ export const SITE_URL =
     /\/+$/,
     ""
   );
+
+let sessionRequest: Promise<string> | null = null;
+export function getBrowserSession(): Promise<string> {
+  if (!sessionRequest) {
+    sessionRequest = fetch(`${API_BASE}/api/session-access`, {
+      method: "POST", credentials: "same-origin", cache: "no-store",
+    }).then(async (res) => {
+      if (!res.ok) throw new Error("Private session could not be opened. Check the secure connection.");
+      const data = await res.json();
+      if (typeof data.session_id !== "string" || !/^s2-[0-9a-f]{32}$/.test(data.session_id)) {
+        throw new Error("Invalid private session response.");
+      }
+      try { window.localStorage.setItem("grameenai_session", data.session_id); } catch { /* optional metadata */ }
+      return data.session_id;
+    }).finally(() => { sessionRequest = null; });
+  }
+  return sessionRequest;
+}

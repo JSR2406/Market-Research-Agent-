@@ -18,7 +18,7 @@ cover it. The frontend also keeps a localStorage copy for a session-less visitor
 import logging
 from datetime import date
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Depends
 
 from backend.api.schemas import (
     DeadlineListResponse,
@@ -27,6 +27,7 @@ from backend.api.schemas import (
     TrackerStatusLabel,
 )
 from backend.core.memory import is_valid_session_id
+from backend.core.session_capability import require_session_access
 from backend.core.tracker import (
     STATUSES,
     STATUS_LABELS,
@@ -127,7 +128,7 @@ def _verified_snapshot(session_id: str) -> dict:
     return snapshot if isinstance(snapshot, dict) else {}
 
 
-@router.get("/tracker/{session_id}", response_model=TrackerResponse)
+@router.get("/tracker/{session_id}", response_model=TrackerResponse, dependencies=[Depends(require_session_access)])
 async def get_tracker(session_id: str, lang: str = Query("en", max_length=8)):
     """Read a session's tracker. An empty session yields an empty board, not a 404."""
     clean = _require_session(session_id)
@@ -143,7 +144,7 @@ async def get_tracker(session_id: str, lang: str = Query("en", max_length=8)):
     return _build_response(clean, applications, alert, {}, "", language)
 
 
-@router.post("/tracker/{session_id}", response_model=TrackerResponse)
+@router.post("/tracker/{session_id}", response_model=TrackerResponse, dependencies=[Depends(require_session_access)])
 async def save_session_tracker(session_id: str, req: TrackerRequest):
     """
     Persist the tracker and return the recomputed board + alert preview.

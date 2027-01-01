@@ -17,7 +17,7 @@ import { track } from "@/lib/analytics";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { AlertTriangle, MessageSquare, X } from "lucide-react";
-import { API_BASE, WS_URL } from "@/lib/api";
+import { API_BASE, WS_URL, SESSION_CAPABILITY, getBrowserSession } from "@/lib/api";
 
 const WS_RECONNECT_DELAY_MS = 1500;
 const WS_MAX_RETRIES = 3;
@@ -76,7 +76,9 @@ export default function ResearchPage() {
     setMounted(true);
     // Stable per-browser session: ties the chat memory and the advisory run
     // together so follow-up questions remember this research session.
-    try {
+    if (SESSION_CAPABILITY) {
+      getBrowserSession().then(setSessionId).catch(() => setErrorMessage('Private session unavailable. Reload over the secure connection.'));
+    } else try {
       const existing = window.localStorage.getItem(SESSION_KEY);
       if (existing) {
         setSessionId(existing);
@@ -382,6 +384,10 @@ export default function ResearchPage() {
   );
 
   const handleStart = async (topic: string, maxSteps: number) => {
+    if (SESSION_CAPABILITY && !sessionId) {
+      setErrorMessage('Private session unavailable. Reload over the secure connection.');
+      return;
+    }
     setIsRunning(true);
     setNodes([]);
     setPlanSteps([]);

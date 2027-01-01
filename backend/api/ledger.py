@@ -15,8 +15,9 @@ every provider is up or all of them are down.
 """
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
+from backend.core.session_capability import require_session_access
 from backend.api.schemas import (
     EligibilityRequest,
     EligibilityResponse,
@@ -66,7 +67,7 @@ async def eligibility(body: EligibilityRequest):
     }
 
 
-@router.get("/ledger/{session_id}", response_model=LedgerResponse)
+@router.get("/ledger/{session_id}", response_model=LedgerResponse, dependencies=[Depends(require_session_access)])
 async def get_ledger(session_id: str):
     """The user's current ledger and loan-ready score."""
     if not is_valid_session_id(session_id):
@@ -80,7 +81,7 @@ async def get_ledger(session_id: str):
     return {"session_id": session_id, **scored}
 
 
-@router.post("/ledger/{session_id}", response_model=LedgerResponse)
+@router.post("/ledger/{session_id}", response_model=LedgerResponse, dependencies=[Depends(require_session_access)])
 async def tick_ledger(session_id: str, body: LedgerTickRequest):
     """
     Mark actions complete. The score is recomputed from the merged list, so

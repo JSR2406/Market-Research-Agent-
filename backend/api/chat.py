@@ -11,7 +11,7 @@ reply, and the agent carries its own heuristic offline guarantee.
 """
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Cookie, Depends
 from pydantic import BaseModel, Field
 
 from backend.agents.chat import chat_agent
@@ -21,6 +21,7 @@ from backend.api.schemas import (
     ChatRequest,
     ChatResponse,
 )
+from backend.core.session_capability import COOKIE_NAME, authorize, require_session_access
 from backend.core.intake import build_intake_snippet, normalize_intake
 from backend.core.memory import (
     clear_chat,
@@ -51,9 +52,11 @@ def _format_facts_for_context(facts: dict) -> str:
 
 
 @router.post("", response_model=ChatResponse)
-async def chat(body: ChatRequest):
+async def chat(body: ChatRequest, capability: str | None = Cookie(None, alias=COOKIE_NAME)):
     message = body.message.strip()
     session_id = body.session_id.strip()
+    if session_id:
+        authorize(session_id, capability)
     topic = body.topic.strip()
     profile = body.profile.strip()
     # Structured intake from the client, normalized before any agent sees it.
@@ -118,7 +121,9 @@ async def chat(body: ChatRequest):
 
 
 @router.get("/history", response_model=ChatHistoryResponse)
-async def chat_history(session_id: str = ""):
+async def chat_history(session_id: str = "", capability: str | None = Cookie(None, alias=COOKIE_NAME)):
+    if session_id:
+        authorize(session_id, capability)
     if not session_id:
         return {"messages": []}
     try:
@@ -129,7 +134,7 @@ async def chat_history(session_id: str = ""):
     return {"messages": messages}
 
 
-@router.delete("/{session_id}", response_model=ChatDeleteResponse)
+@router.delete("/{session_id}", response_model=ChatDeleteResponse, dependencies=[Depends(require_session_access)])
 async def delete_chat_route(session_id: str):
     # P0: reject a bad session id up front instead of swallowing the failure
     # and reporting "cleared" when nothing was deleted.

@@ -6,15 +6,15 @@ Endpoints:
 - GET    /api/chat/history  fetch remembered messages for a session
 - DELETE /api/chat/{session_id}  clear chat memory (GDPR-aligned)
 
-The chat never returns a hard failure: every response is a human-readable
-reply, and the agent carries its own heuristic offline guarantee.
+Voice requests fail closed with 503 when neither an eligible model nor relevant
+public evidence is available. Text-mode behavior is unchanged.
 """
 import logging
 
 from fastapi import APIRouter, HTTPException, Cookie, Depends
 from pydantic import BaseModel, Field
 
-from backend.agents.chat import chat_agent
+from backend.agents.chat import chat_agent, VoiceAdvisorUnavailable
 from backend.api.schemas import (
     ChatDeleteResponse,
     ChatHistoryResponse,
@@ -105,8 +105,12 @@ async def chat(body: ChatRequest, capability: str | None = Cookie(None, alias=CO
             facts_context=facts_context,
             **({"voice": body.voice, "voice_language": body.voice_language} if body.voice or body.voice_language else {}),
         )
-    except Exception as e:
-        logger.error(f"[Chat] chat_agent raised unexpectedly: {e}")
+    except VoiceAdvisorUnavailable:
+        raise HTTPException(status_code=503, detail="Voice advisor unavailable; please retry later.")
+    except Exception:
+        logger.error("[Chat] chat_agent raised unexpectedly")
+        if body.voice:
+            raise HTTPException(status_code=503, detail="Voice advisor unavailable; please retry later.")
         reply = "I hit an unexpected error. Please try your question again."
 
     if session_id:

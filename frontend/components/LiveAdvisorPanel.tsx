@@ -93,8 +93,9 @@ export default function LiveAdvisorPanel({ onAsk, disabled = false }: Props) {
       setStage("speaking");
       // Sarvam's REST endpoint accepts up to 2,500 characters. The full answer
       // remains in the shared chat; the audio player announces the first part.
-      const spoken = reply.slice(0, 2500);
-      setPartial(reply.length > spoken.length);
+      const speakable = reply.replace(/https?:\/\/[^\s)]+/g, "").replace(/Source:\s*(?=\n|$)/gi, "").trim();
+      const spoken = speakable.slice(0, 2500);
+      setPartial(speakable.length > spoken.length);
       const synthesis = await fetch(`${API_BASE}/api/voice/speak`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

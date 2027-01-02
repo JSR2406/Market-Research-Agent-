@@ -104,3 +104,18 @@ def test_missing_key_fails_closed_and_cookie_flags(fixture, monkeypatch):
     monkeypatch.setenv("SAATHI_SESSION_SIGNING_KEY","")
     assert fresh.post("/api/session-access").status_code==503
     assert a.get(f"/api/chat/history?session_id={aid}").status_code==503
+
+
+def test_voice_failure_preserves_capability_boundary_and_does_not_append(fixture):
+    from unittest.mock import AsyncMock
+    a,b,no,aid,bid=fixture
+    before=memory.load_chat_history(aid)
+    with patch.object(chat,'chat_agent',new_callable=AsyncMock,
+                      side_effect=chat.VoiceAdvisorUnavailable('synthetic failure')) as agent:
+        unauthorized=a.post('/api/chat',json={'message':'fixture','voice':True,'session_id':bid})
+        assert unauthorized.status_code==404
+        agent.assert_not_called()
+        failed=a.post('/api/chat',json={'message':'fixture','voice':True,'session_id':aid})
+        assert failed.status_code==503
+        agent.assert_awaited_once()
+    assert memory.load_chat_history(aid)==before

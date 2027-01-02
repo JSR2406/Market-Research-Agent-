@@ -281,6 +281,18 @@ async def _call_openrouter(
             "max_tokens": max_tokens,
         }
 
+        if model == "z-ai/glm-5.3:free":
+            # Require zero-priced, non-collecting, zero-data-retention endpoints;
+            # fail closed if none satisfy the account policy and provider rules.
+            payload["reasoning"] = {"effort": "low", "exclude": True}
+            payload["provider"] = {
+                "only": ["decart/fp4"],
+                "data_collection": "deny",
+                "zdr": True,
+                "max_price": {"prompt": 0, "completion": 0, "request": 0},
+                "allow_fallbacks": False,
+            }
+
         async with httpx.AsyncClient(timeout=120.0) as client:
             response = await client.post(
                 f"{OPENROUTER_BASE_URL}/chat/completions",
@@ -312,6 +324,38 @@ async def _call_openrouter(
                 logger.warning(f"[LLM/OpenRouter] {model} -> {response.status_code}: {response.text[:200]}")
     except Exception as e:
         logger.warning(f"[LLM/OpenRouter] {model} error: {e}")
+    return None
+
+
+async def _call_sarvam_conversations(
+    messages: List[Dict[str, str]], temperature: float, max_tokens: int,
+) -> Optional[str]:
+    """Explicit opt-in for existing Sarvam credits; never buy credits or retry."""
+    from backend.core.sarvam_voice import get_key
+    key = get_key()
+    if not key:
+        return None
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            response = await client.post(
+                "https://api.sarvam.ai/v2/chat/completions",
+                headers={"api-subscription-key": key, "Content-Type": "application/json"},
+                json={
+                    "model": "sarvam-105b-conversations",
+                    "messages": messages,
+                    "temperature": temperature,
+                    "max_tokens": min(max_tokens, 220),
+                },
+            )
+        if response.status_code != 200:
+            logger.warning("[Voice LLM/Sarvam] Unavailable: HTTP %s", response.status_code)
+            return None
+        content = response.json()["choices"][0]["message"]["content"]
+        if isinstance(content, str) and content.strip():
+            logger.info("[Voice LLM/Sarvam] Success via sarvam-105b-conversations")
+            return content.strip()
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+        logger.warning("[Voice LLM/Sarvam] Unavailable: %s", type(exc).__name__)
     return None
 
 
@@ -350,6 +394,11 @@ async def call_llm(
     all_candidates: List[tuple[str, str]] = []  # (provider, model)
     seen: set[tuple[str, str]] = set()
 
+    # Existing speech key is reusable for the conversational LLM, but only
+    # when an operator has verified available credits and explicitly opted in.
+    if agent_hint == "voice_chat" and os.getenv("SAARTHI_ENABLE_SARVAM_VOICE_LLM") == "1":
+        all_candidates.append(("sarvam", "sarvam-105b-conversations"))
+
     for provider in LLM_PROVIDER_PRIORITY:
         if provider == "ollama":
             for m in OLLAMA_FALLBACK_MODELS:
@@ -369,10 +418,15 @@ async def call_llm(
                 # avoid exhausting one model's quota), then the global verified
                 # fallback chain.
                 agent_models = AGENT_OPENROUTER_MODELS.get(agent_hint or "", [])
-                openrouter_models = [] if agent_models is None else list(agent_models)
-                for m in [MODEL] + list(FALLBACK_MODELS):
-                    if m and m not in openrouter_models:
-                        openrouter_models.append(m)
+                if agent_hint == "voice_chat":
+                    # Pinned official zero-token-price model. Never fall through to paid
+                    # OpenRouter candidates for the voice-advisor request.
+                    openrouter_models = ["z-ai/glm-5.3:free"]
+                else:
+                    openrouter_models = [] if agent_models is None else list(agent_models)
+                    for m in [MODEL] + list(FALLBACK_MODELS):
+                        if m and m not in openrouter_models:
+                            openrouter_models.append(m)
                 for m in openrouter_models:
                     if m and (provider, m) not in seen and m not in _model_blacklist:
                         seen.add((provider, m))
@@ -406,7 +460,9 @@ async def call_llm(
         # Local providers (Ollama) are not token-capped; cloud are.
         budget = cloud_max_tokens if provider != "ollama" else max_tokens
 
-        if provider == "ollama":
+        if provider == "sarvam":
+            content = await _call_sarvam_conversations(messages, temperature, budget)
+        elif provider == "ollama":
             content = await _call_ollama(messages, temperature, budget, model)
         elif provider == "huggingface":
             content = await _call_huggingface(messages, temperature, budget, model)

@@ -4,7 +4,8 @@ from pathlib import Path
 from io import BytesIO
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+from functools import partial
 from backend.core.portfolio_retrieval import Index
 from backend.core.corrective_graph import build_graph
 router = APIRouter(prefix='/api/evidence', tags=['evidence'])
@@ -51,6 +52,29 @@ def index():
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
+
+class ScopedQuestion(Question):
+    document_ids: list[str] | None = Field(default=None, min_length=1, max_length=20)
+
+    @field_validator('document_ids')
+    @classmethod
+    def validate_ids(cls, value):
+        if value is not None and (len(set(value))!=len(value) or any(not re.fullmatch(r'[a-f0-9]{32}',x) for x in value)):
+            raise ValueError('invalid document IDs')
+        return value
+
+class ScopedRetrieval:
+    def __init__(self, retrieval, document_ids):
+        self.search=partial(retrieval.search, document_ids=document_ids)
+
+@router.get('/documents')
+def list_documents(tenant: str = Depends(owner)):
+    db=index()
+    try:
+        return {'documents':db.list_documents(tenant)}
+    except ValueError:
+        raise HTTPException(503,'Document workspace capacity exceeded')
+    finally: db.close()
 
 @router.post('/upload')
 def upload(file: UploadFile = File(...), tenant: str = Depends(owner)):
@@ -104,7 +128,7 @@ def upload(file: UploadFile = File(...), tenant: str = Depends(owner)):
     return {'document': doc, 'pages': len(pages)}
 
 @router.post('/ask')
-def ask(req: Question, tenant: str = Depends(owner)):
+def ask(req: ScopedQuestion, tenant: str = Depends(owner)):
     db = index()
     try:
         from backend.core.local_embeddings import configured_encoder
@@ -112,6 +136,8 @@ def ask(req: Question, tenant: str = Depends(owner)):
         try:
             encoder = configured_encoder()
             retrieval = HybridIndex(db, encoder) if encoder else db
+            if getattr(req,'document_ids',None) is not None:
+                retrieval = ScopedRetrieval(retrieval, req.document_ids)
             from backend.core.corrective_rag import rewrite_keywords
             result = build_graph(retrieval, rewrite=rewrite_keywords).invoke({'owner': tenant, 'question': req.question})
         except (ValueError, ImportError, OSError):
@@ -142,7 +168,7 @@ async def advisory_evidence(req: Question, tenant: str = Depends(owner)):
 
 
 @router.post('/grounded')
-def grounded(req: Question, tenant: str = Depends(owner)):
+def grounded(req: ScopedQuestion, tenant: str = Depends(owner)):
     """Opt-in local model; quotations only, never an eligibility decision."""
     if os.getenv('SAARTHI_ENABLE_LOCAL_GROUNDING') != '1':
         raise HTTPException(503, 'Local grounding not enabled')

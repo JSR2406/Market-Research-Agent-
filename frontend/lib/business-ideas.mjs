@@ -1,3 +1,5 @@
+import { extraIdeas, planningFormats } from "./business-ideas-catalog.mjs";
+export { planningFormats };
 // Illustrative, hand-authored planning fixtures; no market survey or live prices.
 const rows = [
 ["tiffin","Home tiffin service","Food","Cooking","Home",12000,4000,5000,320,100,55,4000,"meal","Check local food registration, hygiene, delivery and recurring orders."],
@@ -34,7 +36,7 @@ const rows = [
 ["furniture","Furniture refinishing","Making","Making","Shop",38000,18000,12000,25,2200,900,10000,"job","Check ventilation, training, workshop safety and material quotes."],
 ["water","Water purifier maintenance","Services","Technical","Field",18000,4000,10000,50,700,320,5500,"service","Training, hygiene, safe parts and warranty conditions required."]
 ];
-export const ideas=Object.freeze(rows.map(([id,name,category,skill,location,equipment,setup,stock,units,price,direct,fixed,unit,note])=>Object.freeze({id,name,category,skill,location,unit,note,example:Object.freeze({equipment,setup,stock,units,price,direct:id==="social-shop"?direct-45:direct,packaging:id==="social-shop"?15:0,shipping:id==="social-shop"?30:0,fixed})})));
+export const ideas=Object.freeze([...rows.map(([id,name,category,skill,location,equipment,setup,stock,units,price,direct,fixed,unit,note])=>Object.freeze({id,name,category,skill,location,unit,note,planning:equipment+setup+stock<=15000?"Existing tools / service-led":equipment+setup+stock<=50000?"Small stock / basic tools":"Dedicated workspace / equipment",example:Object.freeze({equipment,setup,stock,units,price,direct:id==="social-shop"?direct-45:direct,packaging:id==="social-shop"?15:0,shipping:id==="social-shop"?30:0,fixed})})),...extraIdeas]);
 export const fields=["equipment","setup","stock","units","price","direct","packaging","shipping","fixed"];
 const max={equipment:100000000,setup:100000000,stock:100000000,units:1000000,price:1000000,direct:1000000,packaging:1000000,shipping:1000000,fixed:100000000};
 export function estimate(values,volume=1){
@@ -43,25 +45,25 @@ export function estimate(values,volume=1){
  const startup=equipment+setup+stock,revenue=units*price,variable=units*(direct+packaging+shipping),gross=revenue-variable,net=gross-fixed,contribution=price-direct-packaging-shipping;
  return {startup,units,revenue,variable,gross,net,grossMargin:revenue>0?gross/revenue*100:null,netMargin:revenue>0?net/revenue*100:null,breakEven:contribution>0?Math.ceil(fixed/contribution):null,payback:net>0?startup/net:null,contribution};
 }
-export function discover({query="",category="",skill="",location="",budget=null,affordableOnly=false}={}){
- if(typeof query!=="string"||query.length>100||typeof category!=="string"||typeof skill!=="string"||typeof location!=="string"||typeof affordableOnly!=="boolean"||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>300000000)))return [];
+export function discover({query="",category="",skill="",location="",planning="",unpricedOnly=false,budget=null,affordableOnly=false}={}){
+ if(typeof query!=="string"||query.length>100||typeof category!=="string"||typeof skill!=="string"||typeof location!=="string"||typeof planning!=="string"||typeof unpricedOnly!=="boolean"||typeof affordableOnly!=="boolean"||(budget!==null&&(!Number.isSafeInteger(budget)||budget<0||budget>300000000)))return [];
  const q=query.trim().toLowerCase();
- return ideas.filter(i=>(!q||[i.name,i.category,i.skill,i.location].join(" ").toLowerCase().includes(q))&&(!category||i.category===category)).map(i=>{
- const startup=estimate(i.example).startup,affordable=budget===null?null:startup<=budget;
+ return ideas.filter(i=>(!q||[i.name,i.category,i.skill,i.location,i.planning].join(" ").toLowerCase().includes(q))&&(!category||i.category===category)&&(!planning||i.planning===planning)&&(!unpricedOnly||i.example===null)).map(i=>{
+ const startup=estimate(i.example)?.startup??null,affordable=budget===null||startup===null?null:startup<=budget;
  const matches=[skill?i.skill===skill:null,location?i.location===location:null].filter(x=>x!==null);
  return {...i,startup,affordable,fit:matches.filter(Boolean).length,criteria:matches.length};
- }).filter(i=>!affordableOnly||i.affordable===true).sort((a,b)=>(Number(b.affordable===true)-Number(a.affordable===true))||b.fit-a.fit||a.startup-b.startup||a.id.localeCompare(b.id));
+ }).filter(i=>!affordableOnly||i.affordable===true).sort((a,b)=>(Number(b.affordable===true)-Number(a.affordable===true))||b.fit-a.fit||(a.startup??Infinity)-(b.startup??Infinity)||a.id.localeCompare(b.id));
 }
 
 export const regions=Object.freeze(["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"]);
 export const stages=Object.freeze(["Exploring","Starting","Operating / growing"]);
 const stateLinks={Maharashtra:"https://www.nsws.gov.in/portal/maharashtra","Madhya Pradesh":"https://www.nsws.gov.in/portal/madhyapradesh",Gujarat:"https://www.nsws.gov.in/portal/gujarat"};
-const categoryGuidance={Food:"Ask about food registration, hygiene and any currently open food-processing assistance.",Making:"Check manufacturing approvals, workshop safety, equipment support and quality standards.",Retail:"Check local trade registration, stock/working-capital finance, returns and tax obligations.",Logistics:"Check vehicle/courier permissions, insurance, packaging and logistics support.",Agriculture:"Check agricultural or food-processing department support, land/water suitability and local office guidance.",Digital:"Check enterprise registration, digital skills/market-access support and client data protection.",Education:"Check local operating and safeguarding requirements and skills support.",Services:"Check trade/professional permission, skills training and local enterprise support."};
+const categoryGuidance={"Waste & circular economy":"Confirm local municipal permissions, safe dry materials and authorized recyclers; no hazardous material processing.",Food:"Ask about food registration, hygiene and any currently open food-processing assistance.",Making:"Check manufacturing approvals, workshop safety, equipment support and quality standards.",Retail:"Check local trade registration, stock/working-capital finance, returns and tax obligations.",Logistics:"Check vehicle/courier permissions, insurance, packaging and logistics support.",Agriculture:"Check agricultural or food-processing department support, land/water suitability and local office guidance.",Digital:"Check enterprise registration, digital skills/market-access support and client data protection.",Education:"Check local operating and safeguarding requirements and skills support.",Services:"Check trade/professional permission, skills training and local enterprise support."};
 export function growthPlan(region,stage,ideaId){
  if(typeof region!=="string"||(!regions.includes(region)&&region!=="")||!stages.includes(stage)||(ideaId!=="custom"&&!ideas.some(i=>i.id===ideaId)))return null;
  const idea=ideas.find(i=>i.id===ideaId);
  return {region:region||null,stateUrl:stateLinks[region]||"https://www.nsws.gov.in/state-list",stage,
-  sectorCheck:idea?categoryGuidance[idea.category]:"Identify your business activity and confirm applicable licenses before comparing schemes.",
+  sectorCheck:idea?(categoryGuidance[idea.category]??idea.note):"Identify your business activity and confirm applicable licenses before comparing schemes.",
   stageCheck:stage==="Exploring"?"Validate demand and current local quotations before committing capital.":stage==="Starting"?"Prepare an itemized project estimate and confirm registrations, approvals and lender requirements.":"Review existing sales, working-capital cycle, registrations and expansion needs before seeking support.",
   central:["Udyam registration (official free portal)","Ministry MSME central/state scheme discovery","MyScheme entrepreneurship search","NSWS Know Your Approvals (indicative)","MSME Development and Facilitation Office / local District Industries Centre"]
  };

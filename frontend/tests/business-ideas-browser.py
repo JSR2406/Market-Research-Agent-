@@ -97,7 +97,8 @@ try:
         page.set_viewport_size({"width":1280,"height":900})
         page.screenshot(path=str(out/"official-regional-desktop.png"),full_page=True)
         page.set_viewport_size({"width":360,"height":800})
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        page.wait_for_function("document.documentElement.scrollWidth <= innerWidth + 1", timeout=5000)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), page.evaluate('Array.from(document.querySelectorAll("body *")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.tagName+":"+e.className).slice(0,20)')
         page.get_by_role("heading",name="Digital-payment ecosystem context").scroll_into_view_if_needed()
         page.screenshot(path=str(out/"official-regional-mobile.png"))
         assert not errors,errors

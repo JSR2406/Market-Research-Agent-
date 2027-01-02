@@ -13,3 +13,20 @@ test("shiprocket planning input increases packaging/shipping direct costs",()=>{
 test("region and stage support, official link fallback, no eligibility numbers",()=>{assert.equal(regions.length,36);const m=growthPlan("Maharashtra","Starting","social-shop");assert.equal(m.stateUrl,"https://www.nsws.gov.in/portal/maharashtra");assert.match(m.sectorCheck,/working-capital/);assert.match(m.stageCheck,/project estimate/);assert.equal(growthPlan("Kerala","Operating / growing","custom").stateUrl,"https://www.nsws.gov.in/state-list");assert.equal(growthPlan("Not a state","Starting","social-shop"),null);assert.equal(growthPlan("","Exploring","tiffin").region,null);assert.equal(growthPlan("Maharashtra","Starting","missing"),null);});
 
 test("vast micro catalog, safe waste coverage and unpriced affordability",()=>{const waste=discover({category:"Waste & circular economy",budget:1000});assert.equal(waste.length,24);assert.ok(waste.every(i=>i.example===null&&i.startup===null&&i.affordable===null));assert.ok(waste.some(i=>i.name.includes("dry recyclable")));assert.ok(waste.some(i=>i.name.includes("clean wood")));assert.equal(discover({category:"Waste & circular economy",budget:1000,affordableOnly:true}).length,0);assert.ok(discover({planning:"Existing tools / service-led",unpricedOnly:true,budget:0}).length>50);assert.ok(discover({unpricedOnly:true}).every(i=>i.example===null));assert.equal(discover({unpricedOnly:true,budget:100000000,affordableOnly:true}).length,0);assert.ok(discover({query:"paper"}).some(i=>i.category==="Waste & circular economy"));assert.match(growthPlan("Maharashtra","Starting",waste[0].id).sectorCheck,/authorized recyclers/);});
+
+test("official ODOP snapshot serial continuity, provenance and declared discrepancy",async()=>{
+ const fs=await import("node:fs");const {meta,rows}=JSON.parse(fs.readFileSync(new URL("../lib/data/odop-v33.json",import.meta.url),"utf8"));
+ assert.equal(meta.asOf,"2025-12-31");assert.equal(meta.records,1243);assert.equal(meta.states,36);assert.equal(meta.districtKeys,774);
+ assert.deepEqual(rows.map(r=>r.row),Array.from({length:1243},(_,i)=>i+1));
+ assert.ok(rows.every(r=>r.page>=1&&r.page<=39&&r.state&&r.district&&r.product&&r.category&&r.sector));
+ const counts=rows.reduce((a,r)=>(a[r.category]=(a[r.category]||0)+1,a),{});
+ assert.deepEqual(counts,{Primary:773,Secondary:320,Tertiary:103,Others:47});
+ assert.equal(meta.sha256,"bd6ada1d0e0bdb421ffd117a4145c785611ba641e4febcf2dbdd0505f0122a94");
+});
+test("regional search, conservative finished-goods adaptation and public merchant context",async()=>{
+ const fs=await import("node:fs");const {rows}=JSON.parse(fs.readFileSync(new URL("../lib/data/odop-v33.json",import.meta.url),"utf8"));const pulse=JSON.parse(fs.readFileSync(new URL("../lib/data/phonepe-merchants-q3-2026.json",import.meta.url),"utf8"));const {filterRegional,safeAdaptation,merchantCount}=await import("../lib/regional-products.mjs");
+ const filtered=filterRegional(rows,{state:"Maharashtra",district:"Pune"});assert.ok(filtered.length>0&&filtered.every(r=>r.state==="Maharashtra"&&r.district.toLowerCase().includes("pune")));
+ assert.ok(rows.filter(safeAdaptation).length>0);assert.equal(safeAdaptation({product:"Oil & Natural Gas",sector:"Others"}),false);assert.equal(safeAdaptation({product:"Silk saree dye",sector:"Textile"}),false);assert.equal(safeAdaptation({product:"Cotton Bags",sector:"Handicraft"}),true);
+ assert.equal(merchantCount(pulse,"Maharashtra"),6205605);assert.equal(merchantCount(pulse,"Gujarat"),2166642);assert.equal(merchantCount(pulse,"Madhya Pradesh"),3194837);assert.equal(merchantCount(pulse,""),null);assert.equal(Object.keys(pulse.data.hoverData).length,36);
+ const waste=discover({category:"Waste & circular economy"});assert.equal(waste.length,24);assert.ok(waste.some(i=>i.name.includes("Finished compost redistribution")&&i.note.includes("separate finished-product")));assert.ok(!waste.some(i=>i.name.includes("Household compost collection")));
+});

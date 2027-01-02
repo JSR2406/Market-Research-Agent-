@@ -58,7 +58,7 @@ export default function AdvisorPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          style={{ textAlign: "center", margin: "20px 0 24px", maxWidth: "620px" }}
+          className="saathi-task-heading"
         >
           <div
             aria-hidden="true"

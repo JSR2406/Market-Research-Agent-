@@ -510,7 +510,7 @@ export default function ResearchPage() {
       <SiteHeader />
       <main
         suppressHydrationWarning
-        className="page-shell"
+        className="page-shell saathi-research"
         style={{
           minHeight: "100vh",
           display: "flex",
@@ -523,9 +523,9 @@ export default function ResearchPage() {
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        style={{ textAlign: "center", marginBottom: "32px" }}
+        className="saathi-task-heading"
       >
-        <h2
+        <p
           style={{
             fontSize: "clamp(0.68rem, 2.5vw, 0.78rem)",
             fontWeight: 600,
@@ -537,22 +537,19 @@ export default function ResearchPage() {
           }}
         >
           {t("hero.kicker")}
-        </h2>
-        <p
+        </p>
+        <h1
           style={{
             fontSize: "clamp(1.65rem, 7vw, 2.2rem)",
             fontWeight: 800,
             color: "var(--text-primary)",
             letterSpacing: "-0.03em",
             lineHeight: 1.2,
-            background:
-              "linear-gradient(135deg, var(--text-primary) 40%, var(--accent))",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
+            fontFamily: "Georgia, serif",
           }}
         >
-          {t("brand.name")}
-        </p>
+          {t("nav.research")}
+        </h1>
         <p
           style={{
             marginTop: "8px",
@@ -602,6 +599,7 @@ export default function ResearchPage() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
+            role="alert"
             style={{
               marginTop: "16px",
               width: "100%",
@@ -726,7 +724,7 @@ export default function ResearchPage() {
             width: "44px",
             height: "44px",
             borderRadius: "22px",
-            background: "linear-gradient(135deg, var(--accent), #9b87f5)",
+            background: "var(--accent-dim)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -746,7 +744,7 @@ export default function ResearchPage() {
           style={{
             padding: "10px 20px",
             borderRadius: "var(--radius-md)",
-            background: "linear-gradient(135deg, var(--accent), var(--accent-dim))",
+            background: "var(--accent-dim)",
             color: "#fff",
             textDecoration: "none",
             fontWeight: 700,

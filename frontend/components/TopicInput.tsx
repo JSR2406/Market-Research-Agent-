@@ -208,7 +208,7 @@ export default function TopicInput({ onStart, onCancel, isRunning, gatesOn, onGa
           <div
             style={{
               width: "36px", height: "36px", borderRadius: "10px",
-              background: "linear-gradient(135deg, var(--accent), var(--accent2))",
+              background: "var(--accent-dim)",
               display: "flex", alignItems: "center", justifyContent: "center",
             }}
           >
@@ -483,7 +483,7 @@ export default function TopicInput({ onStart, onCancel, isRunning, gatesOn, onGa
                 disabled={!topic.trim()}
                 style={{
                   display: "flex", alignItems: "center", gap: "8px",
-                  background: topic.trim() ? "linear-gradient(135deg, var(--accent), var(--accent2))" : "var(--bg-surface)",
+                  background: topic.trim() ? "var(--accent-dim)" : "var(--bg-surface)",
                   border: "1px solid transparent",
                   color: topic.trim() ? "#fff" : "var(--text-muted)",
                   padding: "9px 22px", borderRadius: "var(--radius-md)",

@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import { LocaleProvider } from "@/lib/i18n";
 import { SiteFooter } from "@/components/SiteFooter";
 import PageViewTracker from "@/components/PageViewTracker";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Your AI Business Saathi — Market Research, Growth Plans & Government Schemes for Small Businesses",
@@ -26,7 +19,7 @@ export default function RootLayout({
   return (
     // `lang` is also kept in sync by the provider on every language change, so
     // screen readers announce the right language for the whole page.
-    <html lang="en" className={`${inter.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className="h-full" suppressHydrationWarning>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <LocaleProvider>
           <PageViewTracker />

@@ -1,244 +1,74 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff, ArrowRight, AlertCircle, ShieldCheck, ArrowLeft } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { advisorSignup, advisorLogin } from "@/lib/advisor";
-import { Mail, Lock, User, AlertCircle } from "lucide-react";
+import { advisorSignup, advisorLogin, getToken } from "@/lib/advisor";
 
 export default function LoginPage() {
   const { t } = useI18n();
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login"|"signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [orgName, setOrgName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
+  const [notice, setNotice] = useState("");
+  const busy = useRef(false);
+  useEffect(() => { if (getToken()) router.replace("/workspace"); }, [router]);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (busy.current) return;
+    busy.current = true;
+    setLoading(true); setError(""); setNotice("");
     try {
       if (mode === "signup") {
         await advisorSignup({ email, password, name, org_name: orgName || undefined });
+        // Backend signup creates only an account, not a bearer session.
+        setMode("login"); setPassword(""); setShowPassword(false);
+        setNotice(t("workspace.signup.success"));
       } else {
         await advisorLogin({ email, password });
+        router.replace("/workspace");
       }
-      router.replace("/workspace");
-    } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : t("workspace.error"),
-      );
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("workspace.error"));
+    } finally { busy.current = false; setLoading(false); }
   };
-
-  // If already signed in, go straight to the dashboard.
-  useEffect(() => {
-    const token = (() => {
-      try {
-        return window.localStorage.getItem("advisor_token");
-      } catch {
-        return null;
-      }
-    })();
-    if (token) router.replace("/workspace");
-  }, [router]);
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        height: "100vh",
-        background: "var(--bg-main)",
-      }}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: "420px",
-          padding: "0 20px",
-          background: "var(--bg-card)",
-          border: "1px solid var(--border)",
-          borderRadius: "var(--radius-lg)",
-        }}
-      >
-        <div style={{ padding: "28px 32px 10px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-            <User size={22} color="var(--accent)" />
-            <div style={{ fontWeight: 800, fontSize: "1.15rem" }}>
-              Your AI Business Saathi
-            </div>
-          </div>
-          <h1 style={{ fontSize: "1.1rem", fontWeight: 700, margin: "8px 0 2px", color: "var(--text-primary)" }}>
-            {mode === "signup" ? t("workspace.signup.title") : t("workspace.login.title")}
-          </h1>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: "20px" }}>
-            {mode === "signup" ? t("workspace.login.subtitle") : t("workspace.login.subtitle")}
-          </p>
-
-          {error && (
-            <div
-              style={{
-                padding: "8px 12px",
-                marginBottom: "14px",
-                borderRadius: "var(--radius-md)",
-                background: "rgba(248,113,113,0.1)",
-                border: "1px solid rgba(248,113,113,0.25)",
-                color: "var(--error)",
-                fontSize: "0.82rem",
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-              }}
-            >
-              <AlertCircle size={14} /> {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            <div style={{ marginBottom: "14px" }}>
-              <label style={{ display: "block", fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "6px" }}>
-                {t("workspace.email")}
-              </label>
-              <input
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  fontSize: "0.88rem",
-                  borderRadius: "var(--radius-md)",
-                  border: "1px solid var(--border-bright)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  outline: "none",
-                }}
-              />
-              <Mail size={14} style={{ color: "var(--text-muted)" }} />
-            </div>
-
-            <div style={{ marginBottom: "16px" }}>
-              <label style={{ display: "block", fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "6px" }}>
-                {t("workspace.password")}
-              </label>
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                style={{
-                  width: "100%",
-                  padding: "10px 12px",
-                  fontSize: "0.88rem",
-                  borderRadius: "var(--radius-md)",
-                  border: "1px solid var(--border-bright)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  outline: "none",
-                }}
-              />
-              <Lock size={14} style={{ color: "var(--text-muted)" }} />
-            </div>
-
-            {mode === "signup" && (
-              <>
-                <div style={{ marginBottom: "14px" }}>
-                  <label style={{ display: "block", fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "6px" }}>
-                    {t("workspace.name")}
-                  </label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      fontSize: "0.88rem",
-                      borderRadius: "var(--radius-md)",
-                      border: "1px solid var(--border-bright)",
-                      background: "var(--bg-surface)",
-                      color: "var(--text-primary)",
-                      outline: "none",
-                    }}
-                  />
-                </div>
-                <div style={{ marginBottom: "16px" }}>
-                  <label style={{ display: "block", fontSize: "0.8rem", color: "var(--text-secondary)", marginBottom: "6px" }}>
-                    {t("workspace.org_name")}
-                  </label>
-                  <input
-                    type="text"
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px 12px",
-                      fontSize: "0.88rem",
-                      borderRadius: "var(--radius-md)",
-                      border: "1px solid var(--border-bright)",
-                      background: "var(--bg-surface)",
-                      color: "var(--text-primary)",
-                      outline: "none",
-                    }}
-                  />
-                </div>
-              </>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              style={{
-                width: "100%",
-                padding: "11px",
-                fontSize: "0.95rem",
-                fontWeight: 700,
-                borderRadius: "var(--radius-md)",
-                border: "none",
-                background: "var(--accent)",
-                color: "#fff",
-                cursor: loading ? "not-allowed" : "pointer",
-                opacity: loading ? 0.7 : 1,
-              }}
-            >
-              {loading ? t("workspace.loading") : mode === "signup" ? t("workspace.signup") : t("workspace.login")}
-            </button>
-          </form>
-        </div>
-        <div style={{ padding: "10px 32px 26px", borderTop: "1px solid var(--border)" }}>
-          <p style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: "10px", textAlign: "center" }}>
-            {mode === "signup"
-              ? `${t("workspace.have_account")} `
-              : `${t("workspace.no_account")} `}
-            <button
-              type="button"
-              onClick={() => setMode(mode === "signup" ? "login" : "signup")}
-              style={{
-                background: "none",
-                border: "none",
-                color: "var(--accent)",
-                cursor: "pointer",
-                fontSize: "inherit",
-                fontWeight: 600,
-                padding: 0,
-              }}
-            >
-              {mode === "signup" ? t("workspace.have_account") : t("workspace.no_account")}
-            </button>
-          </p>
-        </div>
-      </div>
+  return <main className="saathi-auth">
+    <div className="saathi-auth-intro">
+      <Link className="saathi-auth-back" href="/"><ArrowLeft size={17} aria-hidden="true" />{t("nav.home")}</Link>
+      <div className="saathi-auth-mark"><svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><image href="/saathi-mark.svg" width="64" height="64"/></svg>{t("brand.name")}</div>
+      <h2>{t("workspace.login.subtitle")}</h2>
+      <p>{t("brand.tagline")}</p>
+      <div className="saathi-auth-promise"><ShieldCheck size={22} aria-hidden="true"/><p>{t("workspace.disclaimer")}</p></div>
     </div>
-  );
+    <div className="saathi-auth-card">
+      <div className="saathi-auth-mode"><button type="button" aria-pressed={mode==="login"} disabled={loading} onClick={()=>{setMode("login");setError("");setNotice("");}}>{t("workspace.login")}</button><button type="button" aria-pressed={mode==="signup"} disabled={loading} onClick={()=>{setMode("signup");setError("");setNotice("");}}>{t("workspace.signup")}</button></div>
+      <h1>{t(mode==="signup"?"workspace.signup.title":"workspace.login.title")}</h1>
+      {error && <p role="alert" className="saathi-auth-error"><AlertCircle size={17} aria-hidden="true" />{error}</p>}
+      {notice && <p role="status" className="saathi-auth-notice">{notice}</p>}
+      <form onSubmit={submit} aria-busy={loading}>
+        <label htmlFor="advisor-email">{t("workspace.email")}</label>
+        <input id="advisor-email" type="email" autoComplete="email" maxLength={200} required value={email} onChange={e=>setEmail(e.target.value)} disabled={loading}/>
+        <label htmlFor="advisor-pass">{t("workspace.password")}</label>
+        <div className="saathi-password"><input id="advisor-pass" type={showPassword?"text":"password"} autoComplete={mode==="signup"?"new-password":"current-password"} minLength={mode==="signup"?8:undefined} maxLength={128} required value={password} onChange={e=>setPassword(e.target.value)} disabled={loading}/>
+          <button type="button" disabled={loading} onClick={()=>setShowPassword(v=>!v)} aria-label={t(showPassword?"workspace.password.hide":"workspace.password.show")} aria-pressed={showPassword}>{showPassword?<EyeOff size={20}/>:<Eye size={20}/>}</button>
+        </div>
+        {mode==="signup"&&<>
+          <label htmlFor="advisor-name">{t("workspace.name")}</label>
+          <input id="advisor-name" autoComplete="name" maxLength={100} required value={name} onChange={e=>setName(e.target.value)} disabled={loading}/>
+          <label htmlFor="advisor-org">{t("workspace.org_name")}</label>
+          <input id="advisor-org" autoComplete="organization" maxLength={200} value={orgName} onChange={e=>setOrgName(e.target.value)} disabled={loading}/>
+        </>}
+        <button className="saathi-auth-submit" type="submit" disabled={loading}>{loading?t("workspace.loading"):t(mode==="signup"?"workspace.signup":"workspace.login")} <ArrowRight size={19} aria-hidden="true" /></button>
+      </form>
+      <p className="saathi-auth-legal"><Link href="/privacy">{t("footer.privacy")}</Link> · <Link href="/terms">{t("footer.terms")}</Link></p>
+    </div>
+  </main>;
 }

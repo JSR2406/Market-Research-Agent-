@@ -53,6 +53,17 @@ const STORAGE_KEY = "grameenai_locale";
 
 /** Flat dotted keys → copy. English is the source of truth. */
 const EN: Record<string, string> = {
+  "landing.preview.label": "How Saathi works",
+  "landing.preview.title": "From question to next step",
+  "landing.preview.note": "Illustrative workflow · not a live report",
+  "landing.step.1": "Describe your shop or business",
+  "landing.step.2": "Review research and relevant schemes",
+  "landing.step.3": "Build your checklist and action plan",
+  "landing.tools.kicker": "Choose what you need",
+  "workspace.signup.success": "Account created. Sign in with your email and password.",
+  "workspace.password.show": "Show password",
+  "workspace.password.hide": "Hide password",
+
   // ── nav ───────────────────────────────────────────────────────────────────
   "nav.home": "Home",
   "nav.research": "Research",
@@ -74,12 +85,12 @@ const EN: Record<string, string> = {
     "Describe your business in plain language — get live market research, a clear business road-map, matched government schemes, and a loan-readiness checklist in under 60 seconds.",
 
   // ── landing page ──────────────────────────────────────────────────────────
-  "landing.hero.badge": "New: Offline mode + Hindi support",
-  "landing.hero.title": "Your AI Business Saathi — Market research, growth planning & schemes for small businesses",
-  "landing.hero.subtitle": "Describe your business in plain language. Get live market research, a clear roadmap, matched government schemes, and a loan-readiness checklist — all in under 60 seconds.",
+  "landing.hero.badge": "A companion for Indian small businesses",
+  "landing.hero.title": "Your business. A clearer way forward.",
+  "landing.hero.subtitle": "Start with your everyday business questions. Explore market research, find relevant government schemes and work through a practical readiness checklist.",
   "landing.hero.cta": "Start Research",
   "landing.hero.ctaSecondary": "Browse Schemes",
-  "landing.hero.trust": "No signup required · Works offline · Export or delete your session anytime",
+  "landing.hero.trust": "No signup for public tools · Export or delete your session",
 
   "landing.stats.1": "Businesses helped",
   "landing.stats.2": "Curated schemes",
@@ -108,7 +119,7 @@ const EN: Record<string, string> = {
   "landing.features.6.desc": "Your session lives behind an anonymous ID on our server — export it or delete everything anytime. Auto-deleted after 7 days.",
 
   "landing.cta.title": "Ready to understand your business better?",
-  "landing.cta.subtitle": "Start your free research in seconds. No signup, no credit card.",
+  "landing.cta.subtitle": "Start a business check-up or explore schemes. Independent guidance, not a loan approval.",
   "landing.cta.button": "Start Research",
 
   "landing.footer.desc": "Specialised business advisory for Indian micro-entrepreneurs. Market research, scheme matching, and loan-readiness — all in one place.",
@@ -772,6 +783,17 @@ const EN: Record<string, string> = {
 };
 
 const HI: Record<string, string> = {
+  "landing.preview.label": "साथी कैसे काम करता है",
+  "landing.preview.title": "सवाल से अगले कदम तक",
+  "landing.preview.note": "काम करने का उदाहरण · लाइव रिपोर्ट नहीं",
+  "landing.step.1": "अपनी दुकान या बिज़नेस के बारे में बताएं",
+  "landing.step.2": "रिसर्च और संबंधित स्कीमें देखें",
+  "landing.step.3": "चेकलिस्ट और काम का प्लान बनाएं",
+  "landing.tools.kicker": "अपनी ज़रूरत चुनें",
+  "workspace.signup.success": "खाता बन गया। ईमेल और पासवर्ड से साइन इन करें।",
+  "workspace.password.show": "पासवर्ड दिखाएं",
+  "workspace.password.hide": "पासवर्ड छिपाएं",
+
   // ── nav ───────────────────────────────────────────────────────────────────
   "nav.home": "होम",
   "nav.research": "रिसर्च",
@@ -793,12 +815,12 @@ const HI: Record<string, string> = {
     "अपने बिज़नेस को आसान भाषा में लिखिए — लाइव मार्केट रिसर्च, साफ़ बिज़नेस प्लान, आपकी स्कीमें और लोन की तैयारी की चेकलिस्ट 60 सेकंड में।",
 
   // ── landing page ──────────────────────────────────────────────────────────
-  "landing.hero.badge": "नया: ऑफलाइन मोड + हिंदी सपोर्ट",
-  "landing.hero.title": "आपका AI बिज़नेस साथी — छोटे बिज़नेस के लिए मार्केट रिसर्च, ग्रोथ प्लान और स्कीमें",
-  "landing.hero.subtitle": "अपने बिज़नेस को आसान भाषा में बताइए। लाइव मार्केट रिसर्च, साफ़ रोडमैप, आपकी सरकारी स्कीमें और लोन की तैयारी की चेकलिस्ट — 60 सेकंड में।",
+  "landing.hero.badge": "भारतीय छोटे बिज़नेस के लिए आपका साथी",
+  "landing.hero.title": "आपका बिज़नेस। आगे का साफ़ रास्ता।",
+  "landing.hero.subtitle": "अपने बिज़नेस के सवालों से शुरुआत करें। बाज़ार की जानकारी, सही सरकारी स्कीमें और तैयारी की चेकलिस्ट देखें।",
   "landing.hero.cta": "रिसर्च शुरू करें",
   "landing.hero.ctaSecondary": "स्कीमें देखें",
-  "landing.hero.trust": "साइनअप नहीं · ऑफलाइन चलता है · कभी भी एक्सपोर्ट या डिलीट करें",
+  "landing.hero.trust": "सार्वजनिक टूल के लिए साइनअप नहीं · सेशन एक्सपोर्ट या डिलीट करें",
 
   "landing.stats.1": "बिज़नेस को मदद मिली",
   "landing.stats.2": "क्यूरेटेड स्कीमें",
@@ -827,7 +849,7 @@ const HI: Record<string, string> = {
   "landing.features.6.desc": "आपका सेशन सर्वर पर एक गुमनाम ID से जुड़ा रहता है — कभी भी एक्सपोर्ट या पूरा डिलीट करें। 7 दिन बाद अपने आप हट जाता है।",
 
   "landing.cta.title": "अपने बिज़नेस को बेहतर समझने को तैयार?",
-  "landing.cta.subtitle": "मुफ़्त रिसर्च सेकंड में शुरू करें। साइनअप नहीं, क्रेडिट कार्ड नहीं।",
+  "landing.cta.subtitle": "बिज़नेस चेक-अप शुरू करें या स्कीमें देखें। स्वतंत्र मार्गदर्शन, लोन मंज़ूरी नहीं।",
   "landing.cta.button": "रिसर्च शुरू करें",
 
   "landing.footer.desc": "भारतीय माइक्रो-उद्यमियों के लिए खास बिज़नेस सलाह। मार्केट रिसर्च, स्कीम मिलान और लोन की तैयारी — सब एक जगह।",

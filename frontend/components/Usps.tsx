@@ -94,7 +94,7 @@ export default function Usps() {
                   height: "36px",
                   borderRadius: "10px",
                   background:
-                    "linear-gradient(135deg, var(--accent), var(--accent2))",
+                    "var(--accent-dim)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

@@ -279,7 +279,7 @@ export default function AdvisoryCard({ report, topic, simplified, sessionId }: P
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-          <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "linear-gradient(135deg, var(--accent), var(--accent2))", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "var(--accent-dim)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <BookOpen size={16} color="#fff" />
           </div>
           <div>
@@ -317,7 +317,7 @@ export default function AdvisoryCard({ report, topic, simplified, sessionId }: P
               whileTap={{ scale: 0.95 }}
               style={{
                 display: "flex", alignItems: "center", gap: "5px",
-                background: "linear-gradient(135deg, var(--accent), var(--accent2))",
+                background: "var(--accent-dim)",
                 border: "none",
                 color: "#fff",
                 borderRadius: "var(--radius-sm)",

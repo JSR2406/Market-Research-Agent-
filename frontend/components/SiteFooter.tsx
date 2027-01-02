@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Handshake } from "lucide-react";
 import AnalyticsToggle from "@/components/AnalyticsToggle";
 import { useI18n } from "@/lib/i18n";
 
@@ -26,7 +25,7 @@ export function SiteFooter() {
       style={{
         marginTop: "auto",
         borderTop: "1px solid var(--border)",
-        background: "rgba(13,13,16,0.6)",
+        background: "var(--bg-surface)",
       }}
     >
       <div
@@ -61,10 +60,10 @@ export function SiteFooter() {
                 width: "26px",
                 height: "26px",
                 borderRadius: "8px",
-                background: "linear-gradient(135deg, var(--accent), #9b87f5)",
+                background: "transparent",
               }}
             >
-              <Handshake size={15} color="#fff" />
+              <svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><image href="/saathi-mark.svg" width="64" height="64" /></svg>
             </span>
             {t("brand.name")}
           </div>

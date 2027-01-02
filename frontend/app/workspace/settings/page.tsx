@@ -114,7 +114,7 @@ export default function SettingsPage() {
         <button
           type="submit"
           disabled={loading}
-          style={{ width: "100%", padding: "11px", fontSize: "0.9rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "none", background: "var(--accent)", color: "#fff", cursor: loading ? "not-allowed" : "pointer" }}
+          style={{ width: "100%", padding: "11px", fontSize: "0.9rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "none", background: "var(--accent-dim)", color: "#fff", cursor: loading ? "not-allowed" : "pointer" }}
         >
           {loading ? t("workspace.loading") : "Save profile"}
         </button>

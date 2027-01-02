@@ -140,7 +140,7 @@ export default function NewClientPage() {
           <button
             type="submit"
             disabled={loading}
-            style={{ padding: "10px 18px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "none", background: "var(--accent)", color: "#fff", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1 }}
+            style={{ padding: "10px 18px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "none", background: "var(--accent-dim)", color: "#fff", cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1 }}
           >
             {loading ? <Loader2 size={16} style={{ animation: "spin 1s linear infinite", marginRight: "8px" }} /> : ""}{t("workspace.add_client")}
           </button>

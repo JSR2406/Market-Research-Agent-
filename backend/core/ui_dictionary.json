@@ -1,7 +1,17 @@
 {
-  "version": "e3f5fbb96940",
+  "version": "c409173fa834",
   "chunks": [
     {
+      "landing.preview.label": "How Saathi works",
+      "landing.preview.title": "From question to next step",
+      "landing.preview.note": "Illustrative workflow · not a live report",
+      "landing.step.1": "Describe your shop or business",
+      "landing.step.2": "Review research and relevant schemes",
+      "landing.step.3": "Build your checklist and action plan",
+      "landing.tools.kicker": "Choose what you need",
+      "workspace.signup.success": "Account created. Sign in with your email and password.",
+      "workspace.password.show": "Show password",
+      "workspace.password.hide": "Hide password",
       "nav.home": "Home",
       "nav.research": "Research",
       "nav.advisor": "Advisor",
@@ -16,23 +26,23 @@
       "brand.tagline": "Market research, growth planning & schemes for small businesses",
       "hero.kicker": "Market research, growth planning & government schemes for small businesses",
       "hero.sub": "Describe your business in plain language — get live market research, a clear business road-map, matched government schemes, and a loan-readiness checklist in under 60 seconds.",
-      "landing.hero.badge": "New: Offline mode + Hindi support",
-      "landing.hero.title": "Your AI Business Saathi — Market research, growth planning & schemes for small businesses",
-      "landing.hero.subtitle": "Describe your business in plain language. Get live market research, a clear roadmap, matched government schemes, and a loan-readiness checklist — all in under 60 seconds.",
+      "landing.hero.badge": "A companion for Indian small businesses",
+      "landing.hero.title": "Your business. A clearer way forward.",
+      "landing.hero.subtitle": "Start with your everyday business questions. Explore market research, find relevant government schemes and work through a practical readiness checklist.",
       "landing.hero.cta": "Start Research",
       "landing.hero.ctaSecondary": "Browse Schemes",
-      "landing.hero.trust": "No signup required · Works offline · Export or delete your session anytime",
+      "landing.hero.trust": "No signup for public tools · Export or delete your session",
       "landing.stats.1": "Businesses helped",
       "landing.stats.2": "Curated schemes",
       "landing.stats.3": "Typical research time",
       "landing.stats.4": "Free & open source",
-      "landing.features.title": "Built for small businesses",
+      "landing.features.title": "Built for small businesses"
+    },
+    {
       "landing.features.subtitle": "Not a generic chatbot — Saathi is specialised for Indian micro-entrepreneurs",
       "landing.features.1.title": "Business-first advice",
       "landing.features.1.desc": "Saathi helps you build your business — pricing, costs, cash flow, customers, registration — not just answer questions.",
-      "landing.features.2.title": "Live market research"
-    },
-    {
+      "landing.features.2.title": "Live market research",
       "landing.features.2.desc": "Web-sourced facts, not memorised answers — the sources are listed so you can verify them yourself.",
       "landing.features.3.title": "Your Indian schemes",
       "landing.features.3.desc": "MUDRA, PMEGP, CGTMSE, PM SVANidhi — matched to your business type, business stage and loan size automatically.",
@@ -43,7 +53,7 @@
       "landing.features.6.title": "Your data, your control",
       "landing.features.6.desc": "Your session lives behind an anonymous ID on our server — export it or delete everything anytime. Auto-deleted after 7 days.",
       "landing.cta.title": "Ready to understand your business better?",
-      "landing.cta.subtitle": "Start your free research in seconds. No signup, no credit card.",
+      "landing.cta.subtitle": "Start a business check-up or explore schemes. Independent guidance, not a loan approval.",
       "landing.cta.button": "Start Research",
       "landing.footer.desc": "Specialised business advisory for Indian micro-entrepreneurs. Market research, scheme matching, and loan-readiness — all in one place.",
       "landing.footer.links": "Quick Links",
@@ -52,14 +62,14 @@
       "landing.footer.terms": "Terms of Service",
       "landing.footer.contact": "Contact Us",
       "landing.footer.copyright": "© 2024 Your AI Business Saathi. All rights reserved.",
-      "quiz.title": "Business Check-up",
+      "quiz.title": "Business Check-up"
+    },
+    {
       "quiz.optional": "(optional)",
       "quiz.sub0": "A few quick questions, or type your own answers — Saathi asks the rest.",
       "quiz.subDone": "All {total} answered — your Saathi now knows your business.",
       "quiz.subPartial": "{answered}/{total} answered — Saathi will ask you about the rest.",
-      "quiz.questionOf": "Question {n} of {total}"
-    },
-    {
+      "quiz.questionOf": "Question {n} of {total}",
       "quiz.typeOwn": "Or type your own answer",
       "quiz.yourAnswer": "Your answer",
       "quiz.back": "Back",
@@ -93,10 +103,10 @@
       "docs.copied": "Copied",
       "docs.generatedOn": "Generated {date}",
       "docs.loading": "Loading…",
-      "dpr.title": "Bank-ready project report",
-      "dpr.subtitle": "A Detailed Project Report (DPR) built from your own answers — the file a bank reads before sanctioning a loan. Every figure is computed from your numbers and printed with its source."
+      "dpr.title": "Bank-ready project report"
     },
     {
+      "dpr.subtitle": "A Detailed Project Report (DPR) built from your own answers — the file a bank reads before sanctioning a loan. Every figure is computed from your numbers and printed with its source.",
       "dpr.needProfile": "First tell us about your business in the Business Check-up. Your answers fill the report automatically.",
       "dpr.goToCheckup": "Start the Business Check-up",
       "dpr.scheme": "Scheme to apply under",
@@ -122,15 +132,15 @@
       "tracker.add": "Add",
       "tracker.addAll": "Add every matched scheme",
       "tracker.tracking": "Tracking",
-      "tracker.empty": "Nothing here yet. Add a scheme you are applying for, then move it forward as you go.",
+      "tracker.empty": "Nothing here yet. Add a scheme you are applying for, then move it forward as you go."
+    },
+    {
       "tracker.stageHint": "Use the arrows on a card to move it along.",
       "tracker.moveNext": "Move forward",
       "tracker.moveNextAria": "Move {name} to the next stage",
       "tracker.movePrev": "Move back",
       "tracker.movePrevAria": "Move {name} to the previous stage",
-      "tracker.markRejected": "Not approved"
-    },
-    {
+      "tracker.markRejected": "Not approved",
       "tracker.markRejectedAria": "Mark {name} as not approved",
       "tracker.remove": "Remove",
       "tracker.removeAria": "Remove {name} from the tracker",
@@ -170,11 +180,11 @@
       "tracker.events": "Alert me about",
       "tracker.event.deadline_soon": "A closing window",
       "tracker.event.new_match": "A newly matched scheme",
-      "tracker.event.reverified": "A scheme whose rules we re-checked",
-      "tracker.consent": "I agree to be contacted about these alerts.",
-      "tracker.preview": "What we would send you"
+      "tracker.event.reverified": "A scheme whose rules we re-checked"
     },
     {
+      "tracker.consent": "I agree to be contacted about these alerts.",
+      "tracker.preview": "What we would send you",
       "tracker.alertsNote": "Alerts are prepared here. Messages are sent on WhatsApp or email once that channel is connected - until then you will see them on this page.",
       "tracker.noAlerts": "Good news - nothing needs your attention today.",
       "tracker.privacy": "Your tracker is kept under your session id. Delete the session from History to erase it.",
@@ -202,11 +212,11 @@
       "mic.recording": "Recording — click the mic again to stop",
       "mic.transcribing": "Transcribing…",
       "mic.done": "Transcribed — review it and submit",
-      "mic.unheard": "Could not understand audio — please type instead.",
-      "mic.unavailable": "Voice unavailable right now — please type instead.",
-      "mic.denied": "Microphone access denied — please type instead."
+      "mic.unheard": "Could not understand audio — please type instead."
     },
     {
+      "mic.unavailable": "Voice unavailable right now — please type instead.",
+      "mic.denied": "Microphone access denied — please type instead.",
       "voice.private": "Voice runs privately on the server — open-source engines, your recording never leaves it.",
       "voice.stt": "Speech-to-text",
       "voice.tts": "text-to-speech",
@@ -229,11 +239,11 @@
       "usps.1.text": "It reads your research and remembers the conversation — then answers follow-ups about YOUR business, not generic trivia.",
       "usps.2.title": "Real Market Research",
       "usps.2.text": "Lives on the web. It searches fresh, current facts about your industry instead of guessing from memory.",
-      "usps.3.title": "Matched Indian Schemes",
-      "usps.3.text": "MUDRA, PMEGP, CGTMSE, PM SVANidhi — matched to your business and stage by a rules engine, each scheme with its own source and verification date.",
-      "usps.4.title": "Works Offline & Free"
+      "usps.3.title": "Matched Indian Schemes"
     },
     {
+      "usps.3.text": "MUDRA, PMEGP, CGTMSE, PM SVANidhi — matched to your business and stage by a rules engine, each scheme with its own source and verification date.",
+      "usps.4.title": "Works Offline & Free",
       "usps.4.text": "Runs on free + local AI models. No subscription, no paywall — and it still answers even when the internet drops.",
       "usps.5.title": "Whole site in your language",
       "usps.5.text": "Switch the entire site to Hindi — check-up, verdicts, ledger, everything — and the advisor answers in the same language, even offline.",
@@ -261,13 +271,13 @@
       "history.limited": "Showing your latest {n} runs.",
       "history.viewAll": "Open full history",
       "history.clearTitle": "Delete this session",
-      "history.clearDesc": "Permanently remove this session's history and chat (GDPR right to delete).",
+      "history.clearDesc": "Permanently remove this session's history and chat (GDPR right to delete)."
+    },
+    {
       "history.clear": "Delete session data",
       "history.clearDone": "Session data deleted.",
       "history.clearFailed": "Could not delete your session data. Please try again.",
-      "timeline.title": "What Saathi is doing"
-    },
-    {
+      "timeline.title": "What Saathi is doing",
       "timeline.waiting": "Ready when you are.",
       "timeline.plan": "Plan",
       "timeline.working": "Working…",
@@ -306,14 +316,14 @@
       "gate.choose": "Choose one",
       "gate.chooseRequired": "Please choose one option before you approve.",
       "gate.recommended": "Best match for you",
-      "gate.loanCeiling": "Up to",
+      "gate.loanCeiling": "Up to"
+    },
+    {
       "gate.useScheme": "Yes, use this one",
       "gate.selectionAria": "Choose the scheme to build your plan around",
       "report.sources": "Sources",
       "report.chosenScheme": "The scheme you chose",
-      "report.noLoan": "You chose to grow without a loan"
-    },
-    {
+      "report.noLoan": "You chose to grow without a loan",
       "report.summary": "Business Summary",
       "report.cashflow": "Cash-Flow Snapshot",
       "report.schemes": "Matched Government Schemes",
@@ -351,14 +361,14 @@
       "elig.status.not_eligible": "Not eligible",
       "elig.status.wrong_tier": "Wrong loan tier",
       "ledger.title": "Your action checklist",
-      "ledger.doneOf": "{done} of {total} done",
+      "ledger.doneOf": "{done} of {total} done"
+    },
+    {
       "ledger.scoreLine": "Your score is {score}/100{level} — tick what you have actually done and the score updates straight away.",
       "ledger.levelReady": " — ready to apply",
       "ledger.levelAlmost": " — almost there",
       "ledger.levelGetting": " — getting there",
-      "ledger.levelEarly": " — early days"
-    },
-    {
+      "ledger.levelEarly": " — early days",
       "ledger.doNext": "Do this next: {title}",
       "ledger.opensUp": "Opens up: {list}",
       "ledger.markComplete": "Mark complete: {title}",
@@ -391,7 +401,9 @@
       "market.crop.potato": "Potato",
       "market.crop.tomato": "Tomato",
       "market.crop.wheat": "Wheat",
-      "market.crop.paddy": "Paddy",
+      "market.crop.paddy": "Paddy"
+    },
+    {
       "market.crop.cotton": "Cotton",
       "market.ph.commodity": "Crop — e.g. Onion",
       "market.ph.market": "Mandi or market (optional)",
@@ -399,9 +411,7 @@
       "market.ph.pincode": "6-digit pincode",
       "market.ph.ifsc": "IFSC — e.g. HDFC0001234",
       "market.check": "Check",
-      "market.modal": "per quintal"
-    },
-    {
+      "market.modal": "per quintal",
       "market.range": "Range {min} to {max}",
       "market.delivery": "Delivery",
       "market.badge.live": "Live",
@@ -421,10 +431,10 @@
       "chat.badgeReport": "Personalised for your “{topic}” business — answers are grounded in your report, not generic advice.",
       "chat.badgeIntake": "Personalised from your Business Check-up answers — advice and follow-up questions are shaped by them.",
       "chat.missing": "{list} — ask me now, or fill the Business Check-up above.",
-      "chat.welcomeReport": "I've read your “{topic}” business report — I'm your personal advisor now.{intake} Ask me about your loan eligibility, the documents to carry, or your next steps. आप हिंदी में भी पूछ सकते हैं।",
-      "chat.welcomeIntake": "Hi, I'm your personal business advisor. I have your Business Check-up answers: {intake}.{missing}"
+      "chat.welcomeReport": "I've read your “{topic}” business report — I'm your personal advisor now.{intake} Ask me about your loan eligibility, the documents to carry, or your next steps. आप हिंदी में भी पूछ सकते हैं।"
     },
     {
+      "chat.welcomeIntake": "Hi, I'm your personal business advisor. I have your Business Check-up answers: {intake}.{missing}",
       "chat.welcomeEmpty": "Hi, I'm your personal business advisor. Fill in the Business Check-up above or just tell me about your business — then ask me about loans, schemes, documents, or how to get loan-ready.",
       "chat.missingAsk": "Tell me and I'll get more specific.",
       "chat.noMemoryAsk": "That's everything I need — ask me anything about your business or loan.",
@@ -445,11 +455,11 @@
       "advisor.contextActive": "Research context active",
       "advisor.contextDesc": "Your Business Check-up answers are loaded. The advisor will use them to give personalised advice.",
       "advisor.welcome.title": "Welcome to your Business Advisor",
-      "advisor.welcome.desc": "I'm your personal business Saathi. I can help with loans, government schemes, documents, cash flow planning, and growing your business.",
-      "advisor.welcome.item1": "Loans & scheme eligibility (MUDRA, PMEGP, CGTMSE, PM SVANidhi)",
-      "advisor.welcome.item2": "Document checklists for bank applications"
+      "advisor.welcome.desc": "I'm your personal business Saathi. I can help with loans, government schemes, documents, cash flow planning, and growing your business."
     },
     {
+      "advisor.welcome.item1": "Loans & scheme eligibility (MUDRA, PMEGP, CGTMSE, PM SVANidhi)",
+      "advisor.welcome.item2": "Document checklists for bank applications",
       "advisor.welcome.item3": "Cash flow, pricing, and business model questions",
       "advisor.welcome.item4": "Registration (Udyam, GST) and compliance",
       "advisor.welcome.gotIt": "Got it, let's start",
@@ -478,11 +488,11 @@
       "misc.resumeNote": "Reopened your last advisory — run research again to refresh it.",
       "misc.dismissResume": "Dismiss resume notice",
       "misc.langLabel": "Language",
-      "misc.langAria": "Change language",
-      "misc.whatsappBadge": "Coming Next (Roadmap)",
-      "misc.whatsappTitle": "WhatsApp Advisory Bot"
+      "misc.langAria": "Change language"
     },
     {
+      "misc.whatsappBadge": "Coming Next (Roadmap)",
+      "misc.whatsappTitle": "WhatsApp Advisory Bot",
       "misc.whatsappText": "Deliver the same advisory via WhatsApp in Hindi, Marathi & Gujarati — no app install needed.",
       "schemes.title": "Government Schemes for Small Businesses",
       "schemes.subtitle": "Browse all curated schemes — MUDRA, PMEGP, CGTMSE, PM SVANidhi, and more. Filter by type, search by keyword, and see eligibility at a glance.",
@@ -524,11 +534,11 @@
       "footer.tagline": "Market research, growth plans and government-scheme guidance for small businesses — in plain language.",
       "footer.trust": "Trust & legal",
       "footer.about": "About",
-      "footer.privacy": "Privacy",
-      "footer.terms": "Terms",
-      "footer.disclaimer": "Disclaimer"
+      "footer.privacy": "Privacy"
     },
     {
+      "footer.terms": "Terms",
+      "footer.disclaimer": "Disclaimer",
       "footer.dataNote": "Your session is saved under an anonymous ID and deleted automatically after 7 days.",
       "footer.rights": "Your data is yours — export or delete it any time from the research page.",
       "footer.copyright": "© {year} Your AI Business Saathi",
@@ -545,10 +555,10 @@
       "about.s1.body": "Your AI Business Saathi turns a description of your business into a practical road-plan: a business check-up, a cash-flow view, the government schemes you can actually apply for, and the documents you will need. It is built for micro-entrepreneurs who are more comfortable describing their shop than filling in a form.",
       "about.s2.title": "How it works",
       "about.s2.body": "You answer a short business check-up in your own words. Eligibility is decided by deterministic code against a curated scheme dataset — never guessed by a language model. The model only writes the explanation around those verdicts, and every figure is traceable to a source.",
-      "about.s3.title": "What this is not",
-      "about.s3.body": "We are not a bank, a lender, a government body or a law firm. A verdict here is guidance, not an approval. The final decision on any loan or scheme always rests with the bank, the department or the official portal."
+      "about.s3.title": "What this is not"
     },
     {
+      "about.s3.body": "We are not a bank, a lender, a government body or a law firm. A verdict here is guidance, not an approval. The final decision on any loan or scheme always rests with the bank, the department or the official portal.",
       "about.s4.title": "Where our scheme data comes from",
       "about.s4.body": "Scheme details come only from the curated dataset in the product, and each scheme carries its official source link and the date we last read it. Figures can change — the app shows when each one was verified and warns when a review is due.",
       "about.s5.title": "Corrections",
@@ -559,10 +569,10 @@
       "privacy.s1.body": "When you run a check-up or research, we save your answers and the generated advisory as a JSON file on our server, keyed to an anonymous session ID that your browser creates. We do not ask for your name, phone number, email, Aadhaar or any government ID.",
       "privacy.s2.title": "No accounts, no selling",
       "privacy.s2.body": "There is no sign-up and no login. We do not sell your data, and we do not run third-party advertising or trackers. The app records anonymous, aggregate usage counts (for example, how many check-ups were started) so we can improve it — you can switch this off in the footer.",
-      "privacy.s3.title": "AI providers",
-      "privacy.s3.body": "To write explanations, your answers may be sent to a language-model provider — a local Ollama model, Hugging Face, or OpenRouter. When the local model is used, your text never leaves our server. If no provider is reachable, the app still answers using built-in rules and no text is sent anywhere."
+      "privacy.s3.title": "AI providers"
     },
     {
+      "privacy.s3.body": "To write explanations, your answers may be sent to a language-model provider — a local Ollama model, Hugging Face, or OpenRouter. When the local model is used, your text never leaves our server. If no provider is reachable, the app still answers using built-in rules and no text is sent anywhere.",
       "privacy.s4.title": "Voice",
       "privacy.s4.body": "If you use the microphone, your audio is sent only to our server for transcription. When no cloud voice key is configured, transcription and speech are handled by open-source engines running locally, so your audio is never shared with a third party.",
       "privacy.s5.title": "How long we keep it",
@@ -575,11 +585,11 @@
       "terms.subtitle": "The simple rules for using Your AI Business Saathi.",
       "terms.s1.title": "Using the service",
       "terms.s1.body": "You may use the service to learn about your business, explore government schemes and prepare documents. Use it lawfully and do not enter anyone else's personal data without permission.",
-      "terms.s2.title": "No professional advice",
-      "terms.s2.body": "Nothing here is financial, legal, tax or investment advice. It is general guidance based on a curated dataset and your own answers. Consult a qualified professional or the official department before acting.",
-      "terms.s3.title": "Accuracy"
+      "terms.s2.title": "No professional advice"
     },
     {
+      "terms.s2.body": "Nothing here is financial, legal, tax or investment advice. It is general guidance based on a curated dataset and your own answers. Consult a qualified professional or the official department before acting.",
+      "terms.s3.title": "Accuracy",
       "terms.s3.body": "We work hard to keep scheme data accurate and sourced, but government rules, amounts and rates change. Always confirm the current position on the official portal linked on each scheme card before you apply or pay anything.",
       "terms.s4.title": "Availability",
       "terms.s4.body": "The service is provided as-is and may be changed, interrupted or withdrawn at any time. The free tier may be slow to start after a period of inactivity.",
@@ -592,12 +602,12 @@
       "disclaimer.s1.title": "Guidance, not approval",
       "disclaimer.s1.body": "An eligibility verdict tells you whether a scheme's published rules appear to fit your business. It is not an offer of credit and not an approval. Only the bank, department or official portal can decide your application.",
       "disclaimer.s2.title": "Figures can change",
-      "disclaimer.s2.body": "Loan amounts, subsidies and interest rates change, sometimes with the annual budget. Each scheme shows its source and the date we last verified it, and flags when a review is due.",
-      "disclaimer.s3.title": "Documents are your responsibility",
-      "disclaimer.s3.body": "The document list is a guide. Get the exact requirements from the bank or portal, and never share your OTP, PIN or passwords with anyone.",
-      "disclaimer.s4.title": "No guarantee of benefit"
+      "disclaimer.s2.body": "Loan amounts, subsidies and interest rates change, sometimes with the annual budget. Each scheme shows its source and the date we last verified it, and flags when a review is due."
     },
     {
+      "disclaimer.s3.title": "Documents are your responsibility",
+      "disclaimer.s3.body": "The document list is a guide. Get the exact requirements from the bank or portal, and never share your OTP, PIN or passwords with anyone.",
+      "disclaimer.s4.title": "No guarantee of benefit",
       "disclaimer.s4.body": "Meeting the published rules does not guarantee a benefit. Sanction depends on the lender's assessment and the available budget.",
       "disclaimer.s5.title": "Verify at source",
       "disclaimer.s5.body": "Before you apply, pay a fee or share documents, confirm every detail on the official website linked on the scheme card.",
@@ -637,7 +647,9 @@
       "workspace.no_scheme": "No scheme matched yet",
       "workspace.schemes_ready": "Clients with a scheme",
       "workspace.notes": "Notes",
-      "workspace.readiness_score": "Readiness score",
+      "workspace.readiness_score": "Readiness score"
+    },
+    {
       "workspace.avg_readiness": "Avg readiness",
       "workspace.business_type": "Business type",
       "workspace.location": "Location",
@@ -647,9 +659,7 @@
       "workspace.benefit_estimate": "Benefit estimate",
       "workspace.documents": "Documents needed",
       "workspace.deadlines": "Upcoming deadlines",
-      "workspace.add_note": "Add note"
-    },
-    {
+      "workspace.add_note": "Add note",
       "workspace.note_placeholder": "Write a note…",
       "workspace.save_note": "Save",
       "workspace.edit": "Edit",

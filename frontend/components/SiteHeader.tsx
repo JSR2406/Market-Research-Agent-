@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, MessageSquare, FileText, Home, Handshake, Menu, X, History, FileSpreadsheet, ListChecks } from "lucide-react";
+import { Search, MessageSquare, FileText, Home, Menu, X, History, FileSpreadsheet, ListChecks } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
 
@@ -38,7 +38,7 @@ export function SiteHeader() {
         top: 0,
         zIndex: 50,
         width: "100%",
-        background: "rgba(13,13,16,0.82)",
+        background: "var(--bg-surface)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",
         borderBottom: "1px solid var(--border)",
@@ -48,14 +48,14 @@ export function SiteHeader() {
         aria-label={t("nav.aria")}
         style={{
           width: "100%",
-          maxWidth: "1080px",
+          maxWidth: "1320px",
           marginInline: "auto",
           padding: "0 clamp(12px, 4vw, 20px)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           gap: "12px",
-          minHeight: "62px",
+          minHeight: "72px",
         }}
       >
         {/* Brand */}
@@ -77,19 +77,19 @@ export function SiteHeader() {
               display: "inline-flex",
               alignItems: "center",
               justifyContent: "center",
-              width: "32px",
-              height: "32px",
+              width: "40px",
+              height: "40px",
               borderRadius: "10px",
-              background: "linear-gradient(135deg, var(--accent), #9b87f5)",
+              background: "transparent",
               flexShrink: 0,
             }}
           >
-            <Handshake size={18} color="#fff" />
+            <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><image href="/saathi-mark.svg" width="64" height="64" /></svg>
           </span>
           <span
             style={{
               fontWeight: 700,
-              fontSize: "0.95rem",
+              fontSize: "1rem",
               letterSpacing: "-0.01em",
               whiteSpace: "nowrap",
               overflow: "hidden",
@@ -105,7 +105,7 @@ export function SiteHeader() {
           style={{
             display: "flex",
             alignItems: "center",
-            gap: "6px",
+            gap: "2px",
           }}
           className="site-nav-desktop"
         >
@@ -120,8 +120,8 @@ export function SiteHeader() {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: "6px",
-                  padding: "7px 12px",
-                  borderRadius: "999px",
+                  padding: "10px 9px",
+                  borderRadius: "8px",
                   textDecoration: "none",
                   fontSize: "0.84rem",
                   fontWeight: 600,
@@ -178,7 +178,7 @@ export function SiteHeader() {
           >
             <div
               style={{
-                maxWidth: "1080px",
+                maxWidth: "1320px",
                 marginInline: "auto",
                 padding: "12px clamp(12px, 4vw, 20px) 18px",
                 display: "flex",

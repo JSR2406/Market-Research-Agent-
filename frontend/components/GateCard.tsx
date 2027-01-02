@@ -390,7 +390,7 @@ export default function GateCard({ gate, onDecide, busy, parked }: Props) {
                 padding: "11px 18px",
                 borderRadius: "var(--radius-md)",
                 border: "1px solid transparent",
-                background: busy || needsChoice ? "var(--bg-surface)" : "linear-gradient(135deg, var(--accent), var(--accent2))",
+                background: busy || needsChoice ? "var(--bg-surface)" : "var(--accent-dim)",
                 color: busy || needsChoice ? "var(--text-muted)" : "#fff",
                 fontSize: "0.86rem",
                 fontWeight: 700,

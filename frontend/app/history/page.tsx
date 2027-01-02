@@ -89,7 +89,7 @@ export default function HistoryPage() {
             gap: "8px",
             padding: "11px 22px",
             borderRadius: "var(--radius-md)",
-            background: "linear-gradient(135deg, var(--accent), var(--accent-dim))",
+            background: "var(--accent-dim)",
             color: "#fff",
             textDecoration: "none",
             fontWeight: 700,

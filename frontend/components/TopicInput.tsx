@@ -215,9 +215,9 @@ export default function TopicInput({ onStart, onCancel, isRunning, gatesOn, onGa
             <Sparkles size={18} color="#fff" />
           </div>
           <div>
-            <h1 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
+            <h2 style={{ fontSize: "1.35rem", fontWeight: 700, color: "var(--text-primary)", letterSpacing: "-0.02em" }}>
               {t("brand.name")}
-            </h1>
+            </h2>
             <p style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "1px" }}>
               {t("brand.tagline")}
             </p>

@@ -82,7 +82,7 @@ const EN: Record<string, string> = {
   "hero.kicker":
     "Market research, growth planning & government schemes for small businesses",
   "hero.sub":
-    "Describe your business in plain language — get live market research, a clear business road-map, matched government schemes, and a loan-readiness checklist in under 60 seconds.",
+    "Describe your business in plain language. Review research, relevant schemes and a loan-readiness checklist as they become available.",
 
   // ── landing page ──────────────────────────────────────────────────────────
   "landing.hero.badge": "A companion for Indian small businesses",
@@ -317,12 +317,12 @@ const EN: Record<string, string> = {
   "usps.3.title": "Matched Indian Schemes",
   "usps.3.text":
     "MUDRA, PMEGP, CGTMSE, PM SVANidhi — matched to your business and stage by a rules engine, each scheme with its own source and verification date.",
-  "usps.4.title": "Works Offline & Free",
+  "usps.4.title": "Practical tools without AI",
   "usps.4.text":
-    "Runs on free + local AI models. No subscription, no paywall — and it still answers even when the internet drops.",
+    "The checklist and cash-flow simulator are rule-based tools. Voice advice needs a working model or relevant supporting evidence.",
   "usps.5.title": "Whole site in your language",
   "usps.5.text":
-    "Switch the entire site to Hindi — check-up, verdicts, ledger, everything — and the advisor answers in the same language, even offline.",
+    "Choose Hindi or another offered language. Regional translations and voice advice depend on service availability.",
   "usps.6.title": "Your Data Stays Yours",
   "usps.6.text":
     "One-tap export and a full delete for your session, auto-removed after 7 days (GDPR-aligned). Nothing is ever sold.",
@@ -485,7 +485,7 @@ const EN: Record<string, string> = {
   "cash.warnNegative":
     "Expenses are above sales — cash is draining every week. Cut costs or grow sales before applying for a loan.",
   "cash.foot":
-    "Bankers like a consistent positive surplus — it proves the loan can be repaid.",
+    "A projected surplus may help assess repayment capacity; it does not prove it or guarantee a loan.",
 
   // ── live market check ───────────────────────────────────────────────────
   "market.title": "Check today's market",
@@ -812,7 +812,7 @@ const HI: Record<string, string> = {
 
   "hero.kicker": "छोटे बिज़नेस के लिए मार्केट रिसर्च, ग्रोथ प्लान और सरकारी स्कीमें",
   "hero.sub":
-    "अपने बिज़नेस को आसान भाषा में लिखिए — लाइव मार्केट रिसर्च, साफ़ बिज़नेस प्लान, आपकी स्कीमें और लोन की तैयारी की चेकलिस्ट 60 सेकंड में।",
+    "अपने बिज़नेस को आसान भाषा में लिखिए। रिसर्च, संबंधित स्कीमें और लोन की तैयारी की चेकलिस्ट उपलब्ध होने पर देखें।",
 
   // ── landing page ──────────────────────────────────────────────────────────
   "landing.hero.badge": "भारतीय छोटे बिज़नेस के लिए आपका साथी",
@@ -1044,12 +1044,12 @@ const HI: Record<string, string> = {
   "usps.3.title": "आपकी भारतीय स्कीम",
   "usps.3.text":
     "MUDRA, PMEGP, CGTMSE, PM SVANidhi — नियम-आधारित इंजन से आपके बिज़नेस और उसकी अवस्था के हिसाब से चुनी जाती हैं, हर स्कीम का अपना स्रोत और जाँच की तारीख।",
-  "usps.4.title": "बिना इंटरनेट भी चलता है",
+  "usps.4.title": "AI के बिना काम के टूल",
   "usps.4.text":
-    "मुफ़्त और लोकल AI मॉडल पर चलता है। कोई सब्सक्रिप्शन नहीं — और इंटरनेट चले जाए तब भी जवाब देता है।",
+    "चेकलिस्ट और कैश-फ्लो सिम्युलेटर तय नियमों पर चलते हैं। वॉइस सलाह के लिए मॉडल या संबंधित प्रमाण उपलब्ध होना चाहिए।",
   "usps.5.title": "पूरी साइट आपकी भाषा में",
   "usps.5.text":
-    "चेक-अप, स्कीम, लिस्ट — पूरी साइट हिंदी में बदलिए, और साथी उसी भाषा में जवाब देगा, बिना इंटरनेट के भी।",
+    "हिंदी या दूसरी उपलब्ध भाषा चुनें। क्षेत्रीय अनुवाद और वॉइस सलाह सेवा की उपलब्धता पर निर्भर हैं।",
   "usps.6.title": "आपका डेटा आपका ही",
   "usps.6.text":
     "एक टैप में एक्सपोर्ट और पूरा डिलीट — सेशन 7 दिन बाद अपने आप हट जाता है (GDPR के मुताबिक)। किसी को कुछ नहीं बेचा जाता।",

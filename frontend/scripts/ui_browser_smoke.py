@@ -4,6 +4,7 @@ Run from repo root after building frontend with NEXT_PUBLIC_API_BASE=http://127.
 and starting the backend/frontend on 8123/3211. Do not point this test at hosted systems.
 """
 import os
+import re
 import uuid
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -41,7 +42,7 @@ def main():
         assert page.evaluate("document.activeElement !== document.body")
         page.get_by_role("link", name="Start Research", exact=True).first.click()
         expect(page).to_have_url(FRONTEND + "/research")
-        expect(page.get_by_text("Business Check-up", exact=True).first).to_be_visible()
+        expect(page.get_by_role("button", name=re.compile("Business Check-up")).first).to_be_visible()
         example = page.get_by_text("Vegetable seller in rural Maharashtra, earning ₹15k/month", exact=True).first
         expect(example).to_be_visible()
         example.click()
@@ -68,7 +69,7 @@ def main():
         expect(page.get_by_role("status")).to_contain_text("Account created")
         page.locator("#advisor-pass").fill("wrong-password")
         page.locator("form").get_by_role("button", name="Sign in", exact=True).click()
-        expect(page.get_by_role("alert")).to_contain_text("Invalid email or password")
+        expect(page.locator(".saathi-auth-error")).to_contain_text("Invalid email or password")
         page.screenshot(path=str(ARTIFACTS / "saathi-login-desktop.png"), full_page=True, animations="disabled")
         page.locator("#advisor-pass").fill(password)
         page.locator("form").get_by_role("button", name="Sign in", exact=True).click()
@@ -97,7 +98,7 @@ def main():
                 page.screenshot(path=str(ARTIFACTS / "saathi-home-mobile.png"), full_page=True, animations="disabled")
                 page.get_by_role("button", name="Open menu").click()
                 expect(page.get_by_role("link", name="Schemes", exact=True).last).to_be_visible()
-                page.get_by_label("Project language").select_option("hi")
+                page.locator("#site-mobile-menu").get_by_label("Project language").select_option("hi")
                 expect(page.get_by_role("heading", name="आपका बिज़नेस। आगे का साफ़ रास्ता।")).to_be_visible()
                 no_overflow(page)
                 page.goto(FRONTEND + "/workspace/login")

@@ -1,5 +1,5 @@
 {
-  "version": "c409173fa834",
+  "version": "56a14ce661bd",
   "chunks": [
     {
       "landing.preview.label": "How Saathi works",
@@ -25,7 +25,7 @@
       "brand.name": "Your AI Business Saathi",
       "brand.tagline": "Market research, growth planning & schemes for small businesses",
       "hero.kicker": "Market research, growth planning & government schemes for small businesses",
-      "hero.sub": "Describe your business in plain language — get live market research, a clear business road-map, matched government schemes, and a loan-readiness checklist in under 60 seconds.",
+      "hero.sub": "Describe your business in plain language. Review research, relevant schemes and a loan-readiness checklist as they become available.",
       "landing.hero.badge": "A companion for Indian small businesses",
       "landing.hero.title": "Your business. A clearer way forward.",
       "landing.hero.subtitle": "Start with your everyday business questions. Explore market research, find relevant government schemes and work through a practical readiness checklist.",
@@ -243,10 +243,10 @@
     },
     {
       "usps.3.text": "MUDRA, PMEGP, CGTMSE, PM SVANidhi — matched to your business and stage by a rules engine, each scheme with its own source and verification date.",
-      "usps.4.title": "Works Offline & Free",
-      "usps.4.text": "Runs on free + local AI models. No subscription, no paywall — and it still answers even when the internet drops.",
+      "usps.4.title": "Practical tools without AI",
+      "usps.4.text": "The checklist and cash-flow simulator are rule-based tools. Voice advice needs a working model or relevant supporting evidence.",
       "usps.5.title": "Whole site in your language",
-      "usps.5.text": "Switch the entire site to Hindi — check-up, verdicts, ledger, everything — and the advisor answers in the same language, even offline.",
+      "usps.5.text": "Choose Hindi or another offered language. Regional translations and voice advice depend on service availability.",
       "usps.6.title": "Your Data Stays Yours",
       "usps.6.text": "One-tap export and a full delete for your session, auto-removed after 7 days (GDPR-aligned). Nothing is ever sold.",
       "history.title": "Your research history",
@@ -391,7 +391,7 @@
       "cash.balance": "Balance after {n} weeks",
       "cash.warn": "This projection is based on the numbers you entered. Treat it as a rough guide, not a forecast.",
       "cash.warnNegative": "Expenses are above sales — cash is draining every week. Cut costs or grow sales before applying for a loan.",
-      "cash.foot": "Bankers like a consistent positive surplus — it proves the loan can be repaid.",
+      "cash.foot": "A projected surplus may help assess repayment capacity; it does not prove it or guarantee a loan.",
       "market.title": "Check today's market",
       "market.sub": "Published prices and lookups, always shown with the date they belong to. Nothing here is estimated.",
       "market.kind.mandi": "Mandi price",
@@ -400,10 +400,10 @@
       "market.crop.onion": "Onion",
       "market.crop.potato": "Potato",
       "market.crop.tomato": "Tomato",
-      "market.crop.wheat": "Wheat",
-      "market.crop.paddy": "Paddy"
+      "market.crop.wheat": "Wheat"
     },
     {
+      "market.crop.paddy": "Paddy",
       "market.crop.cotton": "Cotton",
       "market.ph.commodity": "Crop — e.g. Onion",
       "market.ph.market": "Mandi or market (optional)",

@@ -501,7 +501,7 @@ export default function SchemesPage() {
               gap: "8px",
               padding: "11px 24px",
               borderRadius: "var(--radius-md)",
-              background: "linear-gradient(135deg, var(--accent), var(--accent-dim))",
+              background: "var(--accent-dim)",
               color: "#fff",
               textDecoration: "none",
               fontWeight: 700,

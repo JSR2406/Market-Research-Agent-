@@ -2,24 +2,24 @@
 
 /* ─── Design Tokens ───────────────────────────────────────────── */
 :root {
-  --bg-main: #0d0d10;
-  --bg-surface: #0f1623;
-  --bg-card: #16161c;
+  --bg-main: #101d22;
+  --bg-surface: #152a31;
+  --bg-card: #1c3239;
   /* Panels that sit on top of the page (report sections, tracker cards) used
      `--bg-elevated`, which was never defined — so they rendered transparent.
      Aliased to the card colour so both names work. */
   --bg-elevated: var(--bg-card);
-  --bg-card-hover: #192235;
-  --border: #1e2d45;
-  --border-bright: #2a3f60;
-  --accent: #4f8ef7;
-  --accent-dim: #3a6fd4;
-  --accent-glow: rgba(79, 142, 247, 0.15);
-  --accent2: #9b87f5;
-  --accent2-glow: rgba(155, 135, 245, 0.15);
-  --text-primary: #e8edf5;
-  --text-secondary: #7a8fa8;
-  --text-muted: #4a5f7a;
+  --bg-card-hover: #25434a;
+  --border: #354d54;
+  --border-bright: #57747a;
+  --accent: #73bfaf;
+  --accent-dim: #28685f;
+  --accent-glow: rgba(115, 191, 175, 0.13);
+  --accent2: #e9b578;
+  --accent2-glow: rgba(233, 181, 120, 0.13);
+  --text-primary: #f6f0e2;
+  --text-secondary: #b7ccc8;
+  --text-muted: #9fb5b2;
   --success: #22d3a5;
   --error: #f87171;
   --warn: #fb923c;
@@ -37,7 +37,7 @@
 @theme inline {
   --color-background: var(--bg-main);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, "Noto Sans", sans-serif;
 }
 
 /* ─── Base ────────────────────────────────────────────────────── */
@@ -87,7 +87,7 @@ body {
 .site-nav-toggle {
   display: none;
 }
-@media (max-width: 760px) {
+@media (max-width: 1119px) {
   .site-nav-desktop {
     display: none !important;
   }
@@ -95,7 +95,7 @@ body {
     display: inline-flex !important;
   }
 }
-@media (min-width: 761px) {
+@media (min-width: 1120px) {
   .site-nav-mobile {
     display: none !important;
   }
@@ -123,18 +123,6 @@ svg {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: -10%;
-  width: 120%;
-  height: 120%;
-  background: radial-gradient(circle at 50% 50%, rgba(79, 142, 247, 0.05) 0%, rgba(155, 135, 245, 0.03) 30%, transparent 70%);
-  animation: drift 20s ease-in-out infinite;
-  z-index: -1;
-  pointer-events: none;
 }
 
 /* ─── Scrollbar ───────────────────────────────────────────────── */
@@ -266,4 +254,128 @@ body::before {
   .print-area button {
     display: none !important;
   }
+}
+
+/* Saathi: the independent, practical shop companion; purposefully distinct from
+   the older generic neon-gradient look and the VentureOS theme. */
+:focus-visible { outline-offset: 4px; outline: 3px solid #e4b675 !important; }
+button:not(:disabled), a { touch-action: manipulation; }
+button:disabled { cursor: not-allowed; }
+.saathi-landing { background: #f7f0e2; color: #18363e; width: 100%; padding: 0 clamp(18px,5vw,72px); }
+.saathi-hero { max-width: 1240px; margin: auto; min-height: 570px; display:grid; grid-template-columns: minmax(0,1fr) minmax(0,.96fr); gap: clamp(24px,5vw,76px); align-items:center; padding: clamp(56px,7vw,110px) 0; border-bottom: 1px solid #d8cbb7; }
+.saathi-hero-copy { max-width: 680px; }
+.saathi-eyebrow { display:flex; align-items:center; gap:10px; text-transform:uppercase; font-size:.73rem; letter-spacing:.1em; font-weight:800; color:#5a624d; margin-bottom:20px; }
+.saathi-eyebrow > span { width:9px;height:9px;background:#b76c36;border-radius:50%; flex:none; }
+.saathi-hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.8rem,5vw,5.1rem); line-height:1.04; font-weight:500; letter-spacing:-.055em; margin-bottom:25px; overflow-wrap:anywhere; }
+.saathi-hero-copy > p { font-size: clamp(1rem,1.55vw,1.19rem); color:#47605f; max-width:590px; line-height:1.7; margin-bottom:29px; }
+.saathi-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.saathi-button { min-height:52px; padding: 13px 21px; border-radius:8px; font-weight:750; display:inline-flex; align-items:center; justify-content:center; gap:13px; text-decoration:none; transition:transform .18s,background .18s; }
+.saathi-button:hover { transform:translateY(-2px); }
+.saathi-button-primary { color:#fff9ea; background:#193843; border:1px solid #193843; }
+.saathi-button-primary:hover { background:#28545b; }
+.saathi-button-secondary { color:#193843; border:1px solid #a8a699; background:transparent; }
+.saathi-button-secondary:hover { background:#efe4cf; }
+.saathi-trust { font-size:.79rem; line-height:1.5; display:flex; align-items:flex-start; gap:9px; color:#52685e; margin-top:24px; }
+.saathi-trust svg { flex:none; }
+.saathi-hero-visual { position:relative; display:grid; place-items:center; min-width:0; }
+.saathi-store-art { width:100%; padding:0 8% 3%; border:1px solid #ddcfb8; background:#efe3cc; min-height:295px; border-radius:18px; }
+.saathi-store-art svg { width:100%; display:block; }
+.saathi-workflow-preview { position:relative; background:#193843; color:#faf4e8; padding:22px; width:min(92%,380px); margin:-62px 0 0 auto; border:1px solid #3c6768; border-radius:13px; box-shadow:0 18px 32px #17343c20; animation:saathi-enter .6s both; }
+@keyframes saathi-enter { from { transform:translateY(8px); opacity:.75; } to { transform:translateY(0); opacity:1; } }
+.saathi-preview-top { display:flex; justify-content:space-between; align-items:center; color:#e9b578; font-weight:750; font-size:.7rem; text-transform:uppercase; letter-spacing:.09em; margin-bottom:6px; }
+.saathi-workflow-preview h2 { font-size:1.25rem; font-weight:700; margin-bottom:12px; }
+.saathi-workflow-preview ol { list-style:none; display:grid; gap:0; }
+.saathi-workflow-preview li { display:flex; align-items:center; gap:10px; border-top:1px solid #38555b; padding:9px 0; font-size:.85rem; }
+.saathi-step-number { display:grid; place-items:center; width:32px;height:32px; border-radius:7px; background:#2b4e53; color:#b4d6cc; flex:none; }
+.saathi-workflow-preview li small { margin-left:auto; font-size:.7rem; color:#abc4c2; font-variant-numeric:tabular-nums; }
+.saathi-preview-note { color:#c6d4d0; font-size:.72rem; display:block; margin-top:7px;}
+.saathi-tools { max-width:1240px; margin:auto; padding:64px 0; display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); gap:clamp(24px,5vw,78px); }
+.saathi-section-intro h2, .saathi-final-cta h2 { font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:clamp(2rem,3.2vw,3.4rem); letter-spacing:-.035em; line-height:1.12; margin-bottom:15px; }
+.saathi-section-intro p { color:#52685e; font-size:1.05rem; max-width:400px; }
+.saathi-tool-list { border-top:1px solid #d8cbb7; }
+.saathi-tool-list a { border-bottom:1px solid #d8cbb7; padding:19px 10px; display:grid; grid-template-columns:54px minmax(0,1fr) 28px; gap:16px; text-decoration:none; color:inherit; align-items:start; transition:background .15s; }
+.saathi-tool-list a:hover { background:#eee2ce; }
+.saathi-tool-icon { width:54px;height:54px;display:grid;place-items:center; color:#214e51; background:#e5e3d2; border-radius:8px; }
+.saathi-tool-list small { color:#6c6553; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; }
+.saathi-tool-list h3 { line-height:1.25; font-size:1.15rem; font-weight:800; margin:5px 0; }
+.saathi-tool-list p { font-size:.88rem; color:#4f6660; }
+.saathi-tool-arrow { margin-top:12px; color:#8c572f; }
+.saathi-final-cta { border:1px solid #d5c2a2; max-width:1240px; margin:auto; background:#efdfc2; display:flex; align-items:center; gap:28px; padding:32px; border-radius:14px; }
+.saathi-final-cta > svg { flex:none; color:#376b61; }
+.saathi-final-cta h2 { font-size:clamp(1.5rem,2.6vw,2.2rem); margin:0 0 5px; }
+.saathi-final-cta p { color:#52665e; }
+.saathi-final-cta .saathi-button { margin-left:auto; flex:none; }
+.saathi-privacy-note { max-width:1240px; margin:24px auto 44px; display:flex; flex-wrap:wrap; gap:10px 26px; }
+.saathi-privacy-note a { display:inline-flex; color:#405c56; font-size:.82rem; align-items:center; gap:6px; text-decoration:underline; text-underline-offset:3px; }
+.site-nav-desktop a { white-space:nowrap; }
+.site-nav-desktop a:hover { background:var(--bg-card-hover) !important; }
+@media(max-width: 760px) {
+ .saathi-hero { grid-template-columns:1fr; padding:44px 0; gap:26px; }
+ .saathi-tools { grid-template-columns:1fr; padding:40px 0; gap:18px; }
+ .saathi-hero h1 { font-size: clamp(2.6rem,10vw,3.6rem); }
+ .saathi-final-cta { flex-wrap:wrap; gap:14px; padding:24px 18px; }
+ .saathi-final-cta .saathi-button { margin-left:0; }
+ .saathi-actions { display:grid; grid-template-columns:1fr; }
+ .saathi-tool-list a { grid-template-columns:44px minmax(0,1fr) 20px; gap:12px; padding:17px 0; }
+ .saathi-tool-icon { width:44px;height:44px; }
+ .saathi-workflow-preview { margin-top:-50px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .saathi-workflow-preview { animation:none; }
+ .saathi-button:hover { transform:none; }
+}
+
+.saathi-task-heading { text-align:left; width:100%; max-width:760px; border-bottom:1px solid var(--border); padding:18px 0 26px; margin-bottom:26px; }
+.saathi-task-heading h1 { font-size:clamp(2rem,5vw,3.4rem) !important; font-family:Georgia,serif; letter-spacing:-.035em; font-weight:500 !important; line-height:1.15; }
+.saathi-auth { max-width:1100px; margin:0 auto; width:100%; min-height:75vh; display:grid; grid-template-columns:1fr 1fr; padding:clamp(24px,5vw,64px); gap:clamp(24px,5vw,68px); align-items:center; }
+.saathi-auth-intro { padding:25px 0; min-width:0; }
+.saathi-auth-back { display:inline-flex;align-items:center;gap:8px;color:var(--text-secondary);margin-bottom:30px; }
+.saathi-auth-mark { display:flex;align-items:center;gap:12px;font-weight:750;color:#e9b578;margin-bottom:18px; }
+.saathi-auth-intro h2 { font-family:Georgia,serif;font-size:clamp(2rem,4.2vw,3.7rem);font-weight:500;line-height:1.15;letter-spacing:-.04em;margin-bottom:22px; }
+.saathi-auth-intro > p { color:var(--text-secondary);font-size:1.1rem; }
+.saathi-auth-promise { border-top:1px solid var(--border);padding-top:25px;margin-top:25px;display:flex;gap:12px;align-items:start;color:var(--text-secondary);font-size:.85rem; }
+.saathi-auth-promise svg { flex:none;color:var(--accent); }
+.saathi-auth-card { background:var(--bg-card); border:1px solid var(--border); border-radius:15px; padding:clamp(22px,4vw,36px); }
+.saathi-auth-mode { display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--bg-main);border:1px solid var(--border);padding:5px;border-radius:9px;margin-bottom:24px; }
+.saathi-auth-mode button { padding:10px 4px;color:var(--text-secondary);border-radius:6px;font-size:.84rem;font-weight:700; }
+.saathi-auth-mode button[aria-pressed="true"] { background:var(--bg-card-hover);color:var(--text-primary); }
+.saathi-auth-card h1 { font-family:Georgia,serif;font-size:1.9rem;line-height:1.2;margin-bottom:21px; }
+.saathi-auth-card form { display:flex;flex-direction:column;gap:8px; }
+.saathi-auth-card form label { color:var(--text-secondary);font-size:.88rem;font-weight:650;margin-top:4px; }
+.saathi-auth-card input { width:100%;padding:12px;background:var(--bg-main);border:1px solid var(--border-bright);border-radius:8px;color:var(--text-primary);min-height:46px;font-size:1rem; }
+.saathi-password { position:relative; }
+.saathi-password input { padding-right:54px; }
+.saathi-password button { position:absolute;right:4px;top:4px;width:39px;height:39px;display:grid;place-items:center;color:var(--text-secondary);border-radius:5px; }
+.saathi-auth-submit { background:#28685f;color:#fff;font-weight:750;min-height:48px;margin-top:14px;border-radius:8px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between; }
+.saathi-auth-submit:disabled { opacity:.65; }
+.saathi-auth-error,.saathi-auth-notice { display:flex;gap:8px;align-items:center;border:1px solid var(--error);color:var(--error);border-radius:8px;padding:12px;font-size:.88rem;margin-bottom:14px; }
+.saathi-auth-notice { border-color:var(--success);color:var(--success); }
+.saathi-auth-legal { text-align:center;font-size:.8rem;color:var(--text-muted);margin-top:20px; }
+.saathi-auth-legal a { text-decoration:underline;text-underline-offset:3px; }
+.saathi-workspace { display:grid;grid-template-columns:240px minmax(0,1fr);min-height:75vh; }
+.saathi-workspace-nav { background:var(--bg-surface);border-right:1px solid var(--border);padding:24px 12px; }
+.saathi-workspace-brand { display:flex;gap:10px;align-items:center;font-weight:750;font-size:.9rem;padding:10px 4px 24px; }
+.saathi-workspace-brand svg { flex:none; }
+.saathi-workspace-nav nav { display:flex;flex-direction:column;gap:7px; }
+.saathi-workspace-nav nav a,.saathi-workspace-nav button { display:flex;gap:12px;align-items:center;padding:13px 12px;border-radius:7px;color:var(--text-secondary);font-size:.9rem;min-height:44px; }
+.saathi-workspace-nav nav a[aria-current="page"] { color:var(--accent);background:var(--accent-glow);font-weight:750; }
+.saathi-workspace-nav button { margin-top:18px; }
+.saathi-workspace-main { min-width:0; }
+.saathi-workspace-top { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--border);color:var(--text-secondary);font-size:.8rem; }
+.saathi-workspace-top select { background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:6px; }
+.saathi-workspace-content { padding:24px clamp(12px,4vw,40px); overflow-x:auto; }
+.saathi-workspace-loading { padding:40px;text-align:center;color:var(--text-secondary); }
+@media(max-width:760px){
+ .saathi-auth { grid-template-columns:1fr;gap:18px;padding:26px 16px 36px; }
+ .saathi-auth-intro { padding:0; }
+ .saathi-auth-back { margin-bottom:14px; }
+ .saathi-auth-intro h2 { font-size:2rem;margin-bottom:10px; }
+ .saathi-auth-promise { margin-top:12px;padding-top:12px; }
+ .saathi-workspace { grid-template-columns:1fr; }
+ .saathi-workspace-nav { border-right:0;border-bottom:1px solid var(--border);padding:10px; }
+ .saathi-workspace-brand { padding:6px 0 8px; }
+ .saathi-workspace-nav nav { display:flex;flex-direction:row;flex-wrap:wrap;gap:5px; }
+ .saathi-workspace-nav nav a { flex:1 1 42%; }
+ .saathi-workspace-nav button { margin-top:8px; }
+ .saathi-workspace-top { padding:12px; }
 }

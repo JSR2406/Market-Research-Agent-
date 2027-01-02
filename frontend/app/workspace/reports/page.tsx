@@ -89,7 +89,7 @@ export default function ReportsPage() {
         <button
           onClick={generateCombined}
           disabled={generating}
-          style={{ display: "flex", alignItems: "center", gap: "8px", padding: "9px 16px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "1px solid var(--border-bright)", background: "var(--accent)", color: "#fff", cursor: generating ? "not-allowed" : "pointer", opacity: generating ? 0.7 : 1 }}
+          style={{ display: "flex", alignItems: "center", gap: "8px", padding: "9px 16px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "1px solid var(--border-bright)", background: "var(--accent-dim)", color: "#fff", cursor: generating ? "not-allowed" : "pointer", opacity: generating ? 0.7 : 1 }}
         >
           <Plus size={16} /> {t("workspace.export_combined")}
         </button>

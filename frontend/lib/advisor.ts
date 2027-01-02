@@ -51,9 +51,10 @@ function authHeaders(): HeadersInit {
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
+    cache: "no-store",
     headers: { ...authHeaders(), ...(init.headers || {}) },
   });
-  if (res.status === 401 && typeof window !== "undefined") {
+  if (res.status === 401 && !["/api/advisor/auth/login", "/api/advisor/auth/signup"].includes(path) && typeof window !== "undefined") {
     // Stale / revoked session — log out and send the user to sign in.
     clearToken();
     try {
@@ -63,6 +64,11 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
     }
   }
   return res;
+}
+
+async function authError(response: Response): Promise<string> {
+  const data = await response.json().catch(() => null);
+  return typeof data?.detail === "string" ? data.detail : `Request failed (${response.status})`;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -90,7 +96,7 @@ export async function advisorSignup(body: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw new Error(await authError(res));
   const data = (await res.json()) as AdvisorAuth & { token?: string };
   if (data.token) setToken(data.token);
   return {
@@ -113,9 +119,10 @@ export async function advisorLogin(body: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(await res.text());
+  if (!res.ok) throw new Error(await authError(res));
   const data = (await res.json()) as AdvisorAuth & { token?: string };
-  if (data.token) setToken(data.token);
+  if (!data.token) throw new Error("No session was returned. Please sign in again.");
+  setToken(data.token);
   return {
     id: data.id,
     email: data.email,

@@ -1,0 +1,61 @@
+name: Saathi UI acceptance
+on:
+  pull_request:
+    branches: [review/voice-document-agentic-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_API_BASE: http://127.0.0.1:8123
+      NEXT_PUBLIC_SESSION_CAPABILITY: "false"
+      ALLOWED_ORIGINS: http://127.0.0.1:3211
+      LLM_PROVIDER_PRIORITY: ollama
+      OLLAMA_HOST: http://127.0.0.1:9
+      UI_ARTIFACTS: /tmp/saathi-ui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install frontend and backend dependencies
+        run: |
+          npm ci --prefix frontend
+          python -m pip install -r backend/requirements.txt playwright
+          python -m playwright install --with-deps chromium
+      - name: Lint, typecheck and build actual frontend
+        working-directory: frontend
+        run: |
+          npm run lint
+          npx tsc --noEmit
+          npm run build
+      - name: Focused existing backend contracts
+        run: python -m pytest -q tests/test_advisor.py tests/test_scoped_document_retrieval.py tests/test_voice_advisor_grounded.py
+      - name: Run browser acceptance on isolated checkout
+        run: |
+          python -m uvicorn backend.main:app --host 127.0.0.1 --port 8123 > /tmp/saathi-api.log 2>&1 &
+          (cd frontend && npm run start -- --hostname 127.0.0.1 --port 3211) > /tmp/saathi-web.log 2>&1 &
+          for i in $(seq 1 80); do
+            if curl -fsS http://127.0.0.1:8123/health >/dev/null && curl -fsS http://127.0.0.1:3211/ >/dev/null; then break; fi
+            sleep 2
+          done
+          python frontend/scripts/ui_browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: saathi-ui-acceptance
+          path: |
+            /tmp/saathi-ui/
+            /tmp/saathi-api.log
+            /tmp/saathi-web.log
+          retention-days: 7

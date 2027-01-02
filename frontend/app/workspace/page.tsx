@@ -88,7 +88,7 @@ export default function WorkspacePage() {
           style={{
             display: "flex", alignItems: "center", gap: "8px", padding: "9px 14px",
             fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)",
-            border: "1px solid var(--border-bright)", background: "var(--accent)", color: "#fff",
+            border: "1px solid var(--border-bright)", background: "var(--accent-dim)", color: "#fff",
             cursor: "pointer",
           }}
         >

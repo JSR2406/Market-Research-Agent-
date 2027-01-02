@@ -166,7 +166,7 @@ export default function ClientDetailPage() {
           <button
             onClick={runMatch}
             disabled={matching}
-            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "9px 14px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "1px solid var(--border-bright)", background: "var(--accent)", color: "#fff", cursor: matching ? "not-allowed" : "pointer", opacity: matching ? 0.7 : 1 }}
+            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "9px 14px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "1px solid var(--border-bright)", background: "var(--accent-dim)", color: "#fff", cursor: matching ? "not-allowed" : "pointer", opacity: matching ? 0.7 : 1 }}
           >
             {matching ? <Loader2 size={16} style={{ animation: "spin 1s linear infinite" }} /> : ""} Match schemes
           </button>
@@ -308,7 +308,7 @@ export default function ClientDetailPage() {
             placeholder={t("workspace.note_placeholder")}
             style={{ flex: 1, minWidth: "220px", padding: "10px 14px", fontSize: "0.88rem", borderRadius: "var(--radius-md)", border: "1px solid var(--border-bright)", background: "var(--bg-surface)", color: "var(--text-primary)", outline: "none" }}
           />
-          <button type="submit" disabled={!noteBody.trim()} style={{ padding: "10px 16px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "none", background: "var(--accent)", color: "#fff", cursor: !noteBody.trim() ? "not-allowed" : "pointer" }}>
+          <button type="submit" disabled={!noteBody.trim()} style={{ padding: "10px 16px", fontSize: "0.88rem", fontWeight: 700, borderRadius: "var(--radius-md)", border: "none", background: "var(--accent-dim)", color: "#fff", cursor: !noteBody.trim() ? "not-allowed" : "pointer" }}>
             {t("workspace.save_note")}
           </button>
         </form>

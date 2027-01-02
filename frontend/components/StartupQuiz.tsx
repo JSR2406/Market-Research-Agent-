@@ -194,7 +194,7 @@ export default function StartupQuiz({
             cursor: "pointer", color: "var(--text-primary)", fontFamily: "inherit", textAlign: "left",
           }}
         >
-          <div style={{ width: "30px", height: "30px", borderRadius: "9px", background: "linear-gradient(135deg, var(--accent), var(--accent2))", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <div style={{ width: "30px", height: "30px", borderRadius: "9px", background: "var(--accent-dim)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
             <Stethoscope size={15} color="#fff" />
           </div>
           <div style={{ flex: 1 }}>
@@ -295,7 +295,7 @@ export default function StartupQuiz({
                       style={{
                         fontSize: "0.78rem", fontWeight: 600,
                         color: selected ? "#fff" : "var(--text-secondary)",
-                        background: selected ? "linear-gradient(135deg, var(--accent), var(--accent2))" : "var(--bg-surface)",
+                        background: selected ? "var(--accent-dim)" : "var(--bg-surface)",
                         border: `1px solid ${selected ? "transparent" : "var(--border)"}`,
                         borderRadius: "20px", padding: "6px 14px", cursor: "pointer", transition: "all 0.15s",
                       }}
@@ -352,7 +352,7 @@ export default function StartupQuiz({
                     aria-label={t("quiz.saveAnswer")}
                     style={{
                       border: "none",
-                      background: "linear-gradient(135deg, var(--accent), var(--accent2))",
+                      background: "var(--accent-dim)",
                       color: "#fff", borderRadius: "10px", padding: "0 12px",
                       cursor: "pointer", display: "flex", alignItems: "center", flexShrink: 0,
                     }}

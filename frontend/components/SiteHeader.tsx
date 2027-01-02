@@ -4,12 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, MessageSquare, FileText, Home, Handshake, Menu, X, History, FileSpreadsheet, ListChecks } from "lucide-react";
+import { Search, MessageSquare, FileText, Home, Handshake, Menu, X, History, FileSpreadsheet, ListChecks, Lightbulb } from "lucide-react";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
 
 const NAV_ITEMS = [
   { href: "/", labelKey: "nav.home", icon: Home },
+  { href: "/business-ideas", labelKey: "nav.businessIdeas", icon: Lightbulb },
   { href: "/research", labelKey: "nav.research", icon: Search },
   { href: "/advisor", labelKey: "nav.advisor", icon: MessageSquare },
   { href: "/schemes", labelKey: "nav.schemes", icon: FileText },
@@ -131,7 +132,7 @@ export function SiteHeader() {
                 }}
               >
                 <Icon size={15} aria-hidden="true" />
-                <span>{t(labelKey)}</span>
+                <span>{labelKey === "nav.businessIdeas" ? "Business Ideas" : t(labelKey)}</span>
               </Link>
             );
           })}
@@ -208,7 +209,7 @@ export function SiteHeader() {
                     }}
                   >
                     <Icon size={18} aria-hidden="true" />
-                    <span>{t(labelKey)}</span>
+                    <span>{labelKey === "nav.businessIdeas" ? "Business Ideas" : t(labelKey)}</span>
                   </Link>
                 );
               })}

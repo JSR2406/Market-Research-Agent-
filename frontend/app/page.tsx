@@ -96,6 +96,7 @@ export default function LandingPage() {
             transition={{ duration: 0.5, delay: 0.16 }}
             style={{ display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "center" }}
           >
+            <Link href="/business-ideas" style={{display:"inline-flex",alignItems:"center",gap:"8px",padding:"13px 26px",borderRadius:"var(--radius-md)",background:"var(--accent-glow)",border:"1px solid var(--accent)",color:"var(--text-primary)",fontWeight:700,textDecoration:"none"}}>Find business ideas <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link
               href="/research"
               style={{

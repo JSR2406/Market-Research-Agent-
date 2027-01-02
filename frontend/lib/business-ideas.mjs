@@ -52,3 +52,17 @@ export function discover({query="",category="",skill="",location="",budget=null,
  return {...i,startup,affordable,fit:matches.filter(Boolean).length,criteria:matches.length};
  }).filter(i=>!affordableOnly||i.affordable===true).sort((a,b)=>(Number(b.affordable===true)-Number(a.affordable===true))||b.fit-a.fit||a.startup-b.startup||a.id.localeCompare(b.id));
 }
+
+export const regions=Object.freeze(["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"]);
+export const stages=Object.freeze(["Exploring","Starting","Operating / growing"]);
+const stateLinks={Maharashtra:"https://www.nsws.gov.in/portal/maharashtra","Madhya Pradesh":"https://www.nsws.gov.in/portal/madhyapradesh",Gujarat:"https://www.nsws.gov.in/portal/gujarat"};
+const categoryGuidance={Food:"Ask about food registration, hygiene and any currently open food-processing assistance.",Making:"Check manufacturing approvals, workshop safety, equipment support and quality standards.",Retail:"Check local trade registration, stock/working-capital finance, returns and tax obligations.",Logistics:"Check vehicle/courier permissions, insurance, packaging and logistics support.",Agriculture:"Check agricultural or food-processing department support, land/water suitability and local office guidance.",Digital:"Check enterprise registration, digital skills/market-access support and client data protection.",Education:"Check local operating and safeguarding requirements and skills support.",Services:"Check trade/professional permission, skills training and local enterprise support."};
+export function growthPlan(region,stage,ideaId){
+ if(typeof region!=="string"||(!regions.includes(region)&&region!=="")||!stages.includes(stage)||(ideaId!=="custom"&&!ideas.some(i=>i.id===ideaId)))return null;
+ const idea=ideas.find(i=>i.id===ideaId);
+ return {region:region||null,stateUrl:stateLinks[region]||"https://www.nsws.gov.in/state-list",stage,
+  sectorCheck:idea?categoryGuidance[idea.category]:"Identify your business activity and confirm applicable licenses before comparing schemes.",
+  stageCheck:stage==="Exploring"?"Validate demand and current local quotations before committing capital.":stage==="Starting"?"Prepare an itemized project estimate and confirm registrations, approvals and lender requirements.":"Review existing sales, working-capital cycle, registrations and expansion needs before seeking support.",
+  central:["Udyam registration (official free portal)","Ministry MSME central/state scheme discovery","MyScheme entrepreneurship search","NSWS Know Your Approvals (indicative)","MSME Development and Facilitation Office / local District Industries Centre"]
+ };
+}

@@ -5,3 +5,6 @@ export const ideas:readonly Idea[];
 export const fields:readonly (keyof Assumptions)[];
 export function estimate(values:Assumptions,volume?:number):Result|null;
 export function discover(filters?:{query?:string;category?:string;skill?:string;location?:string;budget?:number|null;affordableOnly?:boolean}):(Idea&{startup:number;affordable:boolean|null;fit:number;criteria:number})[];
+
+export const regions:readonly string[]; export const stages:readonly string[];
+export function growthPlan(region:string,stage:string,ideaId:string):{region:string|null;stateUrl:string;stage:string;sectorCheck:string;stageCheck:string;central:string[]}|null;

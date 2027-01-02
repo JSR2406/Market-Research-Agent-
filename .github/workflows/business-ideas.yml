@@ -21,3 +21,12 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run test:business-ideas
       - run: npx --no-install tsc --noEmit
+      - run: npm run build
+      - run: python -m pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium --only-shell
+      - run: python tests/business-ideas-browser.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: business-discovery-synthetic-screenshots
+          path: frontend/review-screenshots/*.png
+          retention-days: 7
